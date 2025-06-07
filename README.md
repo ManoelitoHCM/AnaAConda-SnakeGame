@@ -2,6 +2,10 @@
 
 Ana Conda é um jogo de estilo arcade desenvolvido em **Phaser** e **TypeScript**, inspirado no clássico jogo da cobrinha. O projeto foi criado para um trabalho acadêmico e oferece uma experiência divertida, com mecânicas de jogo simples e uma trilha sonora imersiva.
 
+O jogo está atualmente hospedado no endereço: 
+
+https://ana-conda-o-jogo.firebaseapp.com/
+
 ## Visão Geral
 
 Neste jogo, você controla **Ana**, a cobra, e precisa coletar maçãs mágicas para crescer e aumentar sua pontuação. A dificuldade aumenta conforme a cobra cresce, e novas mecânicas são introduzidas, como o aparecimento de duas maçãs em níveis mais avançados e a aceleração da cobra.
