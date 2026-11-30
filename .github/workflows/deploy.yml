@@ -20,6 +20,19 @@ jobs:
           node-version: 24
           cache: npm
 
+      # Confere os secrets antes de tudo, sem imprimir os valores
+      - name: Conferir secrets
+        env:
+          FIREBASE_WEB_CONFIG: ${{ secrets.FIREBASE_WEB_CONFIG }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.ANACONDA_CONFIG }}
+        run: |
+          echo "$FIREBASE_WEB_CONFIG" | jq -e '.apiKey and .projectId' > /dev/null \
+            || { echo '::error::FIREBASE_WEB_CONFIG vazio ou sem apiKey/projectId'; exit 1; }
+          echo "$FIREBASE_SERVICE_ACCOUNT" | jq -e '.type == "service_account" and .private_key and .client_email' > /dev/null \
+            || { echo '::error::ANACONDA_CONFIG nao e o JSON de uma conta de servico (precisa ter type=service_account, private_key e client_email)'; exit 1; }
+          echo "Conta de servico: $(echo "$FIREBASE_SERVICE_ACCOUNT" | jq -r .client_email)"
+          echo "Projeto da conta: $(echo "$FIREBASE_SERVICE_ACCOUNT" | jq -r .project_id)"
+
       - run: npm ci
 
       - name: Config web do Firebase
@@ -37,5 +50,8 @@ jobs:
         run: |
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          # Testa a credencial e mostra o motivo real se o Google recusar
+          npm install --no-save --silent google-auth-library
+          node -e "new (require('google-auth-library').GoogleAuth)({scopes:['https://www.googleapis.com/auth/cloud-platform']}).getAccessToken().then(()=>console.log('Credencial OK')).catch(e=>{console.error('Google recusou a credencial:', e.message);process.exit(1)})"
           npx --yes firebase-tools@latest deploy --only hosting,firestore:rules --non-interactive
           rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
