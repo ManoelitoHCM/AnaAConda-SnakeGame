@@ -1,0 +1,41 @@
+name: Deploy produção
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # permite rodar manualmente pela aba Actions
+
+concurrency:
+  group: deploy-producao
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Config web do Firebase
+        env:
+          FIREBASE_WEB_CONFIG: ${{ secrets.FIREBASE_WEB_CONFIG }}
+        run: |
+          mkdir -p src/config
+          printf '%s' "$FIREBASE_WEB_CONFIG" > src/config/serviceAccountKey.json
+
+      - run: npm run build
+
+      - name: Deploy (site + regras do Firestore)
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.ANACONDA_CONFIG }}
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          npx --yes firebase-tools@latest deploy --only hosting,firestore:rules --non-interactive
+          rm -f "$GOOGLE_APPLICATION_CREDENTIALS"

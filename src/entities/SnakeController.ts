@@ -7,6 +7,7 @@ export default class Snake {
     private tileHeight: number;
     private spriteSheetKey: string;
     public direction: number; // 0: Up, 1: Right, 2: Down, 3: Left
+    private lastMovedDirection: number;
     private speed: number;
     private moveDelay: number;
     private growSegments: number;
@@ -29,6 +30,7 @@ export default class Snake {
         this.tileHeight = tileHeight;
         this.spriteSheetKey = spriteSheetKey;
         this.direction = direction;
+        this.lastMovedDirection = direction;
         this.speed = speed;
         this.moveDelay = 0;
         this.growSegments = 0;
@@ -44,6 +46,13 @@ export default class Snake {
         }
     }
 
+    // Ignora a direção oposta à do último passo (não deixa a cobra "voltar" sobre si mesma)
+    setDirection(newDirection: number): void {
+        if ((newDirection + 2) % 4 !== this.lastMovedDirection) {
+            this.direction = newDirection;
+        }
+    }
+
     grow(): void {
         this.growSegments++;
     }
@@ -51,8 +60,10 @@ export default class Snake {
     canMove(deltaTime: number): boolean {
         this.moveDelay += deltaTime;
         const maxMoveDelay = 1 / this.speed;
-        if (this.moveDelay > maxMoveDelay) {
-            this.moveDelay = 0; // Reset move delay
+        if (this.moveDelay >= maxMoveDelay) {
+            // Guarda o tempo excedente para o próximo passo (ritmo estável independente do FPS).
+            // O Math.min evita uma rajada de passos depois de um travamento ou da aba ficar em segundo plano.
+            this.moveDelay = Math.min(this.moveDelay - maxMoveDelay, maxMoveDelay);
             return true;
         }
         return false;
@@ -60,12 +71,7 @@ export default class Snake {
 
     move(): void {
         const nextMove = this.nextPosition();
-
-        if (this.checkSelfCollision(nextMove.x, nextMove.y)) {
-            console.error('A cobra colidiu com ela mesma!');
-            // Aqui você pode implementar a lógica para reiniciar o jogo ou terminar a partida
-            return;
-        }
+        this.lastMovedDirection = this.direction;
 
         // Mover segmentos
         for (let i = this.segments.length - 1; i > 0; i--) {
@@ -83,8 +89,9 @@ export default class Snake {
     }
 
     public checkSelfCollision(x: number, y: number): boolean {
-        // Verifica se a posição (x, y) da cabeça colide com qualquer parte do corpo
-        return this.segments.slice(1).some(segment => segment.x === x && segment.y === y);
+        // A cauda libera a casa dela neste mesmo passo, a menos que a cobra esteja crescendo
+        const body = this.growSegments > 0 ? this.segments.slice(1) : this.segments.slice(1, -1);
+        return body.some(segment => segment.x === x && segment.y === y);
     }
 
     public nextPosition(): { x: number, y: number } {
@@ -96,8 +103,10 @@ export default class Snake {
 
     drawSnake(): void {
 
-        this.sprites.forEach(sprite => sprite.destroy());
-        this.sprites = [];
+        // Remove sprites sobrando (não deve acontecer, mas mantém o array consistente)
+        while (this.sprites.length > this.segments.length) {
+            this.sprites.pop().destroy();
+        }
 
         for (let i = 0; i < this.segments.length; i++) {
             const segment = this.segments[i];
@@ -151,10 +160,17 @@ export default class Snake {
             }
 
             // Desenhar o segmento da cobra
-            const frameIndex = tx + ty * 5; // Ajuste conforme necessário
-            const sprite = this.scene.add.sprite(tileX, tileY, this.spriteSheetKey, frameIndex);
-            sprite.setDisplaySize(this.tileWidth, this.tileHeight);
-            this.sprites.push(sprite); // Armazena o sprite na lista
+            const frameIndex = tx + ty * 5;
+            let sprite = this.sprites[i];
+            if (!sprite) {
+                // Só cria sprite novo quando a cobra cresce; nos demais frames apenas reposiciona
+                sprite = this.scene.add.sprite(tileX, tileY, this.spriteSheetKey, frameIndex);
+                sprite.setDisplaySize(this.tileWidth, this.tileHeight);
+                this.sprites.push(sprite);
+            } else {
+                sprite.setPosition(tileX, tileY);
+                sprite.setFrame(frameIndex);
+            }
         }
     }
 
@@ -177,4 +193,4 @@ export default class Snake {
     getSegments(): { x: number, y: number }[] {
         return this.segments;
     }
-}
+}

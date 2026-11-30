@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isValidScore() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'score', 'timestamp'])
+        && d.name is string && d.name.matches('^[a-zA-Z0-9-]{1,20}$')
+        && d.score is int && d.score >= 0 && d.score <= 600   // mapa 30x20 = 600 casas
+        && d.timestamp == request.time;                       // serverTimestamp(), não a hora do cliente
+    }
+
+    match /scores/{uid} {
+      allow read: if true;
+      allow create: if isOwner(uid) && isValidScore();
+      allow update: if isOwner(uid) && isValidScore()
+                    && request.resource.data.score > resource.data.score;
+      allow delete: if false;
+    }
+  }
+}

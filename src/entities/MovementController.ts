@@ -1,32 +1,45 @@
 import 'phaser';
 import Snake from './SnakeController';
 
+type DirectionKeys = {
+  up: Phaser.Input.Keyboard.Key;
+  down: Phaser.Input.Keyboard.Key;
+  left: Phaser.Input.Keyboard.Key;
+  right: Phaser.Input.Keyboard.Key;
+};
+
 export default class MovementController {
-  private scene: Phaser.Scene;
   private snake: Snake;
-  private cursors: Phaser.Types.Input.Keyboard.CursorKeys;
-  private isGameControlEnabled: boolean = true;
+  private keySets: DirectionKeys[];
 
   constructor(scene: Phaser.Scene, snake: Snake) {
-    this.scene = scene;
     this.snake = snake;
+    const { KeyCodes } = Phaser.Input.Keyboard;
+    const keyboard = scene.input.keyboard;
 
-    // Inicializa as setas direcionais
-    this.cursors = this.scene.input.keyboard.createCursorKeys();
+    // Setas: com captura (impede a página de rolar enquanto joga)
+    const arrows = keyboard.addKeys(
+      { up: KeyCodes.UP, down: KeyCodes.DOWN, left: KeyCodes.LEFT, right: KeyCodes.RIGHT },
+      true
+    ) as DirectionKeys;
+
+    // WASD: SEM captura. Com captura, o Phaser chama preventDefault() nessas teclas
+    // no documento inteiro, e o campo de nome do placar não recebe W, A, S, D.
+    const wasd = keyboard.addKeys(
+      { up: KeyCodes.W, down: KeyCodes.S, left: KeyCodes.A, right: KeyCodes.D },
+      false
+    ) as DirectionKeys;
+
+    this.keySets = [arrows, wasd];
   }
 
   public updateDirection(): void {
-    if (!this.cursors) return;
-
-    // Detectar teclas de setas direcionais
-    if (this.cursors.up.isDown && this.snake.direction !== 2) {
-      this.snake.direction = 0; // Up
-    } else if (this.cursors.down.isDown && this.snake.direction !== 0) {
-      this.snake.direction = 2; // Down
-    } else if (this.cursors.left.isDown && this.snake.direction !== 1) {
-      this.snake.direction = 3; // Left
-    } else if (this.cursors.right.isDown && this.snake.direction !== 3) {
-      this.snake.direction = 1; // Right
+    // A Snake ignora a direção oposta à atual, então basta repassar as teclas pressionadas
+    for (const keys of this.keySets) {
+      if (keys.up.isDown) this.snake.setDirection(0);
+      if (keys.down.isDown) this.snake.setDirection(2);
+      if (keys.left.isDown) this.snake.setDirection(3);
+      if (keys.right.isDown) this.snake.setDirection(1);
     }
   }
 }

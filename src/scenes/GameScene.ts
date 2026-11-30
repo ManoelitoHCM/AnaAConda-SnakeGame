@@ -54,9 +54,6 @@ export default class GameScene extends Phaser.Scene {
 
     this.movementController = new MovementController(this, this.snake);
 
-    // this.movementController.enableArrowKeys();
-    // this.movementController.enableWASD();
-    
     this.score = 0;
     this.scoreText = this.add.text(16, 16, 'Score: 0', {
       fontSize: '32px',
@@ -66,6 +63,12 @@ export default class GameScene extends Phaser.Scene {
     });
 
     this.pauseKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
+
+    // As capturas de tecla são globais no Phaser e sobrevivem à troca de cena.
+    // Limpa ao sair do jogo para o campo de nome do Game Over receber todas as teclas.
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.input.keyboard.clearCaptures();
+    });
   }
 
   update(time: number, delta: number): void {
@@ -114,9 +117,7 @@ export default class GameScene extends Phaser.Scene {
 
   private gameOver(): void {
     this.musicController.stopMusic();
-    // this.movementController.disableArrowKeys(); // Desativa o controle de movimento
-    // this.movementController.disableWASD();
-    this.input.keyboard.removeAllListeners(); // Limpa todos os eventos de teclado da cena, se necessário
+    this.input.keyboard.removeAllListeners();
     this.scene.start('GameOverScene', { score: this.score });
   }
 }

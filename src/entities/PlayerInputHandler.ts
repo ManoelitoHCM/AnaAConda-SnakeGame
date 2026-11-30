@@ -1,3 +1,5 @@
+import { PLAYER_NAME_PATTERN } from '../services/ScoreService';
+
 export default class PlayerInputHandler {
   private scene: Phaser.Scene;
   private inputElement: Phaser.GameObjects.DOMElement;
@@ -22,8 +24,8 @@ export default class PlayerInputHandler {
     this.saveButton.on('pointerdown', () => {
       const playerName = (document.getElementById('playerName') as HTMLInputElement).value;
 
-      // Verificar se o nome contém apenas caracteres permitidos (a-Z, 0-9, e hífen) e tem até 20 caracteres
-      if (playerName && /^[a-zA-Z0-9-]+$/.test(playerName)) {
+      // Mesma validação do ScoreService e do firestore.rules
+      if (PLAYER_NAME_PATTERN.test(playerName)) {
         onSave(playerName);
       } else {
         alert('Por favor, insira um nome válido com até 20 caracteres alfanuméricos e hífens.');

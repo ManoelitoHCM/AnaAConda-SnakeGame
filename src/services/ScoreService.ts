@@ -1,45 +1,50 @@
-import { db } from './FirebaseConfig'; // Ajuste o caminho conforme necessário
-import { collection, getDocs, setDoc, doc, query, orderBy, limit } from "firebase/firestore";
+import { auth, db } from './FirebaseConfig';
+import { signInAnonymously, User } from 'firebase/auth';
+import { collection, doc, getDoc, getDocs, setDoc, query, orderBy, limit, serverTimestamp } from 'firebase/firestore';
+
+// Mesma regra usada no firestore.rules
+export const PLAYER_NAME_PATTERN = /^[a-zA-Z0-9-]{1,20}$/;
+
+export type SaveResult = 'saved' | 'not-a-record';
 
 class ScoreService {
-    async saveScore(playerName: string, score: number): Promise<void> {
-        try {
-            // Verificar se o nome tem no máximo 20 caracteres e é alfanumérico
-            if (!/^[a-zA-Z0-9]+$/.test(playerName) || playerName.length > 20) {
-                throw new Error("O nome do jogador deve ter no máximo 20 caracteres e ser alfanumérico.");
-            }
+    // Login anônimo: cada navegador ganha um uid fixo, e o recorde fica em scores/{uid}.
+    // As regras do Firestore só deixam o dono do uid escrever no próprio documento.
+    private async getUser(): Promise<User> {
+        await auth.authStateReady(); // espera restaurar a sessão salva, senão criaria um uid novo a cada visita
+        return auth.currentUser ?? (await signInAnonymously(auth)).user;
+    }
 
-            // Gerar um ID baseado no nome do jogador (por exemplo, "player-<nome>")
-            const playerId = `player-${playerName.replace(/\s+/g, '_').toLowerCase()}`;
-
-            // Definir o documento com o ID específico
-            await setDoc(doc(db, 'scores', playerId), {
-                name: playerName,
-                score: score,
-                timestamp: new Date().toISOString()
-            });
-
-            console.log(`Score salvo com ID: ${playerId}`);
-        } catch (e) {
-            console.error("Erro ao adicionar ou atualizar documento: ", e);
+    async saveScore(playerName: string, score: number): Promise<SaveResult> {
+        if (!PLAYER_NAME_PATTERN.test(playerName)) {
+            throw new Error('O nome deve ter até 20 caracteres: letras, números ou hífen.');
         }
+
+        const user = await this.getUser();
+        const ref = doc(db, 'scores', user.uid);
+
+        // As regras recusam atualização com pontuação menor ou igual; checar antes evita o erro
+        const current = await getDoc(ref);
+        if (current.exists() && current.data().score >= score) {
+            return 'not-a-record';
+        }
+
+        await setDoc(ref, {
+            name: playerName,
+            score,
+            timestamp: serverTimestamp(),
+        });
+        return 'saved';
     }
 
     async getScores(): Promise<{ name: string, score: number }[]> {
         try {
-            const scoresRef = collection(db, 'scores');
-            const scoresQuery = query(scoresRef, orderBy('score', 'desc'), limit(10));
+            const scoresQuery = query(collection(db, 'scores'), orderBy('score', 'desc'), limit(10));
             const querySnapshot = await getDocs(scoresQuery);
-            const scores: { name: string, score: number }[] = [];
-
-            querySnapshot.forEach((doc) => {
-                scores.push({
-                    name: doc.data().name,
-                    score: doc.data().score,
-                });
-            });
-
-            return scores;
+            return querySnapshot.docs.map((d) => ({
+                name: d.data().name,
+                score: d.data().score,
+            }));
         } catch (e) {
             console.error("Erro ao buscar os scores: ", e);
             return [];

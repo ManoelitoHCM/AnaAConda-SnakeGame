@@ -33,11 +33,13 @@ export default class GameOverScene extends Phaser.Scene {
     this.add.image(this.cameras.main.centerX, this.cameras.main.centerY, 'gameOverBackground').setOrigin(0.5);
 
     this.inputHandler = new PlayerInputHandler(this, this.finalScore, async (playerName: string) => {
-      console.log('Função de salvar score chamada com o nome:', playerName);
       try {
-        await this.scoreService.saveScore(playerName, this.finalScore);
-        console.log('Score salvo com sucesso.');
-        alert(`Score de ${playerName} salvo com sucesso!`);
+        const result = await this.scoreService.saveScore(playerName, this.finalScore);
+        if (result === 'saved') {
+          alert(`Score de ${playerName} salvo com sucesso!`);
+        } else {
+          alert('Seu recorde anterior é maior, então ele foi mantido.');
+        }
 
         // Remove a entrada e o botão após o score ser salvo
         this.inputHandler.removeInput();
