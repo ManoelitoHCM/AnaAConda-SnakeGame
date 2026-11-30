@@ -2,15 +2,15 @@ import 'phaser';
 import MusicController from '../entities/MusicController';
 import PlayerInputHandler from '../entities/PlayerInputHandler';
 import ScoreService from '../services/ScoreService';
+import Menu from '../ui/Menu';
+import { addBackground, addPanel, addText, COLORS, uiScale } from '../ui/theme';
 
-import gameOverBackground from '../assets/images/game-over-screen.png';
 import gameOverMusic from '../assets/soundtrack/game-over.mp3';
 
 export default class GameOverScene extends Phaser.Scene {
   private musicController: MusicController;
   private scoreService: ScoreService;
   private finalScore: number;
-  private inputHandler: PlayerInputHandler;
 
   constructor() {
     super({ key: 'GameOverScene' });
@@ -22,58 +22,56 @@ export default class GameOverScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.image('gameOverBackground', gameOverBackground);
     this.load.audio('gameOverMusic', gameOverMusic);
   }
 
-  async create(): Promise<void> {
+  create(): void {
+    const { width, height } = this.scale;
+    const s = uiScale(this);
+
     this.musicController = new MusicController(this, 'gameOverMusic');
     this.musicController.playMusic();
 
-    this.add.image(this.cameras.main.centerX, this.cameras.main.centerY, 'gameOverBackground').setOrigin(0.5);
+    addBackground(this, 'bg-dusk');
+    addText(this, width / 2, height * 0.17, 'GAME OVER', 64, COLORS.orange, COLORS.night);
+    addText(this, width / 2, height * 0.17 + 80 * s, `PONTOS: ${this.finalScore}`, 28, COLORS.cream, COLORS.night);
 
-    this.inputHandler = new PlayerInputHandler(this, this.finalScore, async (playerName: string) => {
+    // Painel com o campo de nome
+    const panelY = height * 0.47;
+    addPanel(this, width / 2, panelY, Math.round(560 * s), Math.round(150 * s));
+    const status = addText(this, width / 2, panelY + 40 * s, 'ENTER PARA SALVAR', 12, COLORS.cream, COLORS.wood);
+
+    const inputHandler = new PlayerInputHandler(this, width / 2, panelY - 18 * s, Math.round(460 * s), async (name) => {
+      inputHandler.disableInput();
+      status.setText('SALVANDO...');
       try {
-        const result = await this.scoreService.saveScore(playerName, this.finalScore);
-        if (result === 'saved') {
-          alert(`Score de ${playerName} salvo com sucesso!`);
-        } else {
-          alert('Seu recorde anterior é maior, então ele foi mantido.');
-        }
-
-        // Remove a entrada e o botão após o score ser salvo
-        this.inputHandler.removeInput();
+        const result = await this.scoreService.saveScore(name, this.finalScore);
+        inputHandler.removeInput();
+        status.setText(result === 'saved' ? 'RECORDE SALVO!' : 'SEU RECORDE ANTERIOR É MAIOR');
+        status.setY(panelY);
       } catch (error) {
         console.error('Erro ao salvar o score:', error);
-        alert('Houve um erro ao salvar o score.');
+        status.setText('ERRO AO SALVAR. TENTE DE NOVO.');
+        inputHandler.removeInput();
+        status.setY(panelY);
       }
-
-      // Criar uma caixa arredondada para o texto
-      const boxWidth = 700;
-      const boxHeight = 100;
-      const boxX = this.cameras.main.centerX - boxWidth / 2;
-      const boxY = this.cameras.main.centerY + 50;
-
-      const backgroundBox = this.add.graphics();
-      backgroundBox.fillStyle(0x000000, 0.8); // Preto com opacidade de 80%
-      backgroundBox.fillRoundedRect(boxX, boxY, boxWidth, boxHeight, 20); // Bordas arredondadas com raio de 20
-
-      // Adicionar o texto de instruções
-      this.add.text(this.cameras.main.centerX, this.cameras.main.centerY + 100, 'Pressione ESPAÇO para reiniciar \nou ESC para retornar ao menu inicial', {
-        fontSize: '32px',
-        color: '#ffffff',
-        align: 'center',
-      }).setOrigin(0.5);
-
-      this.input.keyboard.on('keydown-SPACE', () => {
-        this.musicController.stopMusic();
-        this.scene.start('GameScene');
-      });
-
-      this.input.keyboard.on('keydown-ESC', () => {
-        this.musicController.stopMusic();
-        this.scene.start('MainScene');
-      });
     });
+
+    const goTo = (key: string) => {
+      this.musicController.stopMusic();
+      this.scene.start(key);
+    };
+    // Botões sempre clicáveis; pelo teclado funcionam quando o campo de nome não está em foco
+    new Menu(
+      this,
+      [
+        { label: 'JOGAR DE NOVO', action: () => goTo('GameScene') },
+        { label: 'MENU', action: () => goTo('MainScene') },
+      ],
+      width / 2,
+      height * 0.7,
+    );
+
+    this.input.keyboard.on('keydown-ESC', () => goTo('MainScene'));
   }
 }

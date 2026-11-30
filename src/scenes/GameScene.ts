@@ -4,6 +4,7 @@ import GameMap from '../entities/MapController';
 import AppleController from '../entities/AppleController';
 import MusicController from '../entities/MusicController';
 import MovementController from '../entities/MovementController';
+import { addText } from '../ui/theme';
 
 import mapJson from '../assets/images/map_json.json';
 import tileSetImage from '../assets/images/terrain_tiles_v2.png';
@@ -55,12 +56,8 @@ export default class GameScene extends Phaser.Scene {
     this.movementController = new MovementController(this, this.snake);
 
     this.score = 0;
-    this.scoreText = this.add.text(16, 16, 'Score: 0', {
-      fontSize: '32px',
-      color: '#ffffff',
-      backgroundColor: '#000000',
-      padding: { x: 10, y: 5 }
-    });
+    this.cameras.main.setBackgroundColor('#173d1e');
+    this.scoreText = addText(this, 24, 24, 'PONTOS: 0', 16).setOrigin(0, 0).setScrollFactor(0).setDepth(10);
 
     this.pauseKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
@@ -91,7 +88,7 @@ export default class GameScene extends Phaser.Scene {
       if (this.appleController.checkCollisionWithSnake(this.snake)) {
         this.snake.grow();
         this.score += 1;
-        this.scoreText.setText(`Score: ${this.score}`);
+        this.scoreText.setText(`PONTOS: ${this.score}`);
 
         if (this.score % 5 === 0 && this.score < 20) {
           this.snake.increaseSpeed(0.002);

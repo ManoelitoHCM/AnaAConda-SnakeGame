@@ -1,4 +1,5 @@
 import 'phaser';
+import { addBackground, addPanel, addText, COLORS, uiScale } from '../ui/theme';
 
 export default class CreditsScene extends Phaser.Scene {
   constructor() {
@@ -6,44 +7,27 @@ export default class CreditsScene extends Phaser.Scene {
   }
 
   create(): void {
-    // Cor de fundo da cena
-    this.cameras.main.setBackgroundColor('#222222');
+    const { width, height } = this.scale;
+    const s = uiScale(this);
 
-    // Título dos créditos
-    this.add.text(this.cameras.main.centerX, 100, 'Créditos', {
-      fontSize: '48px',
-      color: '#ffffff',
-      fontStyle: 'bold',
-    }).setOrigin(0.5);
+    addBackground(this, 'bg-day');
+    this.add.rectangle(width / 2, height / 2, width, height, 0x0a141e, 0.45);
+    addPanel(this, width / 2, height / 2, Math.round(1000 * s), Math.round(480 * s));
+    addText(this, width / 2, height / 2 - 180 * s, 'CRÉDITOS', 32, COLORS.sun, COLORS.wood);
 
-    // Informações dos créditos em linhas separadas com espaçamento
     const creditLines = [
       'Desenvolvido por: Manoelito Holanda',
       'Ferramentas: Phaser, TypeScript, Tiled',
       'Música: Referências do Pixabay',
-      'Inspirações: Jogo da cobrinha do Nokia',
-      'Agradecimentos especiais: Terapeuta, família e amigos.'
+      'Fonte: Press Start 2P (SIL OFL)',
+      'Inspiração: jogo da cobrinha do Nokia',
+      'Agradecimentos: terapeuta, família e amigos',
     ];
-
-    let startY = this.cameras.main.centerY - 100; // Posição Y inicial
-    const lineSpacing = 50; // Espaçamento entre as linhas
-
-    creditLines.forEach((line, index) => {
-      this.add.text(this.cameras.main.centerX, startY + index * lineSpacing, line, {
-        fontSize: '24px',
-        color: '#ffffff',
-      }).setOrigin(0.5);
+    creditLines.forEach((line, i) => {
+      addText(this, width / 2, height / 2 - 90 * s + i * 44 * s, line, 16, COLORS.cream, COLORS.wood);
     });
 
-    // Instruções para retornar ao menu principal
-    this.add.text(this.cameras.main.centerX, this.cameras.main.height - 100, 'Pressione ESC para retornar ao menu', {
-      fontSize: '20px',
-      color: '#ffffff',
-    }).setOrigin(0.5);
-
-    // Adicionar evento de teclado para voltar ao menu principal
-    this.input.keyboard.on('keydown-ESC', () => {
-      this.scene.start('MainScene'); // Troca para a cena do menu principal
-    });
+    addText(this, width / 2, height - 30 * s, 'ESC - VOLTAR', 16);
+    this.input.keyboard.on('keydown-ESC', () => this.scene.start('MainScene'));
   }
 }

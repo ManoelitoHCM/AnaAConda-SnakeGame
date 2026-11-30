@@ -1,7 +1,8 @@
 import 'phaser';
 import MusicController from '../entities/MusicController';
+import Menu from '../ui/Menu';
+import { addBackground, addText, COLORS } from '../ui/theme';
 
-import menuBackgroundImage from '../assets/images/main-screen.png';
 import menuMusic from '../assets/soundtrack/main-scene.mp3';
 
 export default class MainScene extends Phaser.Scene {
@@ -12,12 +13,14 @@ export default class MainScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.image('menuBackground', menuBackgroundImage);
     this.load.audio('menuMusic', menuMusic);
   }
 
   create(): void {
-    this.add.image(this.cameras.main.centerX, this.cameras.main.centerY, 'menuBackground').setOrigin(0.5);
+    const { width, height } = this.scale;
+    addBackground(this, 'bg-day');
+    addText(this, width / 2, height * 0.17, 'ANA CONDA', 64, COLORS.sun);
+    addText(this, width / 2, height * 0.17 + 70, 'O JOGO', 24);
 
     // Verificar se a música já está tocando para evitar duplicatas
     if (!MainScene.musicController) {
@@ -27,37 +30,21 @@ export default class MainScene extends Phaser.Scene {
       MainScene.musicController.playMusic();
     }
 
-    const startZone = this.add.zone(
-      this.cameras.main.centerX,
-      this.cameras.main.centerY - 230,
-      150,
-      45
-    ).setOrigin(0.5).setInteractive({ cursor: 'pointer' });
-    startZone.on('pointerdown', () => {
-      MainScene.musicController.stopMusic(); // Parar a música antes de iniciar o jogo
-      this.scene.start('GameScene');
-    });
-
-    const scoreZone = this.add.zone(
-      this.cameras.main.centerX,
-      this.cameras.main.centerY - 185,
-      150,
-      45
-    ).setOrigin(0.5).setInteractive({ cursor: 'pointer' });
-    scoreZone.on('pointerdown', () => {
-      // this.musicController.stopMusic(); // Parar a música ao ir para o placar
-      this.scene.start('ScoreBoardScene');
-    });
-
-    const creditsZone = this.add.zone(
-      this.cameras.main.centerX,
-      this.cameras.main.centerY - 140,
-      150,
-      45
-    ).setOrigin(0.5).setInteractive({ cursor: 'pointer' });
-    creditsZone.on('pointerdown', () => {
-      // this.musicController.stopMusic(); // Parar a música ao ir para os créditos
-      this.scene.start('CreditsScene');
-    });
+    new Menu(
+      this,
+      [
+        {
+          label: 'INICIAR JOGO',
+          action: () => {
+            MainScene.musicController.stopMusic();
+            this.scene.start('GameScene');
+          },
+        },
+        { label: 'PLACAR', action: () => this.scene.start('ScoreBoardScene') },
+        { label: 'CRÉDITOS', action: () => this.scene.start('CreditsScene') },
+      ],
+      width / 2,
+      height * 0.42,
+    );
   }
 }

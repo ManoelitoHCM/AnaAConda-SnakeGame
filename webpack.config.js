@@ -14,7 +14,9 @@ module.exports = {
   entry: './src/game.ts',
   output: {
     path: path.resolve(__dirname, 'dist'),
-    filename: 'bundle.js',
+    // Hash no nome: cada deploy gera arquivos novos, então dá para cachear por 1 ano sem servir versão velha
+    filename: 'bundle.[contenthash:8].js',
+    clean: true, // limpa o dist antes de cada build
   },
   module: {
     rules: [
@@ -23,15 +25,15 @@ module.exports = {
         use: {
           loader: 'file-loader',
           options: {
-            name: 'assets/[name].[ext]',
+            name: 'assets/[name].[contenthash:8].[ext]',
           },
         },
       },
       {
-        test: /\.(png|jpe?g|svg)/i,
+        test: /\.(png|jpe?g|svg|webp|woff2)$/i,
         loader: 'file-loader',
         options: {
-          name: 'assets/[name].[ext]', // Garante que os arquivos de imagem sejam salvos em `dist/assets`
+          name: 'assets/[name].[contenthash:8].[ext]',
         },
       },
       {

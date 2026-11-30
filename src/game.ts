@@ -1,4 +1,6 @@
 import 'phaser';
+import { FONT } from './ui/theme';
+import fontUrl from './assets/fonts/press-start-2p.woff2';
 import BootScene from '@scenes/BootScene';
 import MainScene from '@scenes/MainScene';
 import GameScene from '@scenes/GameScene'; 
@@ -13,14 +15,27 @@ export class Game extends Phaser.Game {
   }
 }
 
-window.addEventListener('load', () => {
+// A fonte pixel precisa estar carregada antes do Phaser desenhar qualquer texto
+async function loadFont(): Promise<void> {
+  try {
+    const font = new FontFace(FONT, `url(${fontUrl})`);
+    await font.load();
+    document.fonts.add(font);
+  } catch (e) {
+    console.warn('Não foi possível carregar a fonte, usando a padrão.', e);
+  }
+}
+
+window.addEventListener('load', async () => {
+  await loadFont();
+
   const cfg: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
     parent: 'game',
     width: window.innerWidth, // Ajusta a largura para ocupar toda a janela
     height: window.innerHeight, // Ajusta a altura para ocupar toda a janela
     scene: [BootScene, MainScene, ScoreBoardScene, GameScene, PauseScene, GameOverScene, CreditsScene], // Adicione todas as scenes aqui
-    backgroundColor: '#222',
+    backgroundColor: '#14261a',
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,

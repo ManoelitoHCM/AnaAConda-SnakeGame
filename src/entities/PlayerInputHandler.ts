@@ -1,54 +1,39 @@
 import { PLAYER_NAME_PATTERN } from '../services/ScoreService';
+import { FONT, fontSize } from '../ui/theme';
 
 export default class PlayerInputHandler {
-  private scene: Phaser.Scene;
   private inputElement: Phaser.GameObjects.DOMElement;
-  private saveButton: Phaser.GameObjects.Text;
+  private input: HTMLInputElement;
 
-  constructor(scene: Phaser.Scene, finalScore: number, onSave: (playerName: string) => void) {
-    this.scene = scene;
-
-    // Criar uma entrada DOM para o nome do jogador
-    this.inputElement = this.scene.add.dom(this.scene.cameras.main.centerX, this.scene.cameras.main.centerY - 50).createFromHTML(`
-      <input type="text" id="playerName" placeholder="Digite seu nome" maxlength="20" style="font-size: 24px; padding: 5px; border-radius: 5px; border: 1px solid #000; background-color: #fff; text-align: center;">
+  constructor(scene: Phaser.Scene, x: number, y: number, width: number, onSave: (playerName: string) => void) {
+    this.inputElement = scene.add.dom(x, y).createFromHTML(`
+      <input type="text" id="playerName" placeholder="SEU NOME" maxlength="20" autocomplete="off"
+        style="font-family: ${FONT}; font-size: ${fontSize(scene, 18)}; width: ${width}px; padding: 10px;
+               box-sizing: border-box; border: 4px solid #3b2414; background: #fff7d6; color: #2a170c;
+               text-align: center; text-transform: uppercase; outline: none;">
     `);
+    this.input = this.inputElement.getChildByID('playerName') as HTMLInputElement;
+    this.input.focus();
 
-    // Criar o botão de salvar
-    this.saveButton = this.scene.add.text(this.scene.cameras.main.centerX, this.scene.cameras.main.centerY, 'Salvar pontuação', {
-      fontSize: '32px',
-      color: '#ffffff',
-      backgroundColor: '#000000',
-      padding: { x: 10, y: 5 },
-    }).setOrigin(0.5).setInteractive();
-
-    this.saveButton.on('pointerdown', () => {
-      const playerName = (document.getElementById('playerName') as HTMLInputElement).value;
+    this.input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      const playerName = this.input.value.trim();
 
       // Mesma validação do ScoreService e do firestore.rules
       if (PLAYER_NAME_PATTERN.test(playerName)) {
         onSave(playerName);
       } else {
-        alert('Por favor, insira um nome válido com até 20 caracteres alfanuméricos e hífens.');
+        alert('Use até 20 caracteres: letras sem acento, números ou hífen.');
       }
     });
   }
 
   disableInput(): void {
-    const inputElement = document.getElementById('playerName') as HTMLInputElement | null;
-    if (inputElement) {
-      inputElement.disabled = true;
-    } else {
-      console.warn('Elemento de entrada não encontrado.');
-    }
+    this.input.disabled = true;
   }
 
   removeInput(): void {
-    const inputElement = document.getElementById('playerName');
-    if (inputElement) {
-      inputElement.remove();
-    }
-    if (this.saveButton) {
-      this.saveButton.destroy();
-    }
+    this.input.blur();
+    this.inputElement.destroy();
   }
 }
