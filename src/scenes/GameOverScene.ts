@@ -3,9 +3,8 @@ import MusicController from '../entities/MusicController';
 import PlayerInputHandler from '../entities/PlayerInputHandler';
 import ScoreService from '../services/ScoreService';
 import Menu from '../ui/Menu';
-import { addBackground, addPanel, addText, COLORS, uiScale } from '../ui/theme';
+import { addBackground, addPanel, addText, COLORS, isTouch, makeClickable, uiScale } from '../ui/theme';
 
-import gameOverMusic from '../assets/soundtrack/game-over.mp3';
 
 export default class GameOverScene extends Phaser.Scene {
   private musicController: MusicController;
@@ -19,10 +18,6 @@ export default class GameOverScene extends Phaser.Scene {
 
   init(data: { score: number }): void {
     this.finalScore = data.score;
-  }
-
-  preload(): void {
-    this.load.audio('gameOverMusic', gameOverMusic);
   }
 
   create(): void {
@@ -39,7 +34,7 @@ export default class GameOverScene extends Phaser.Scene {
     // Painel com o campo de nome
     const panelY = height * 0.47;
     addPanel(this, width / 2, panelY, Math.round(560 * s), Math.round(150 * s));
-    const status = addText(this, width / 2, panelY + 40 * s, 'ENTER PARA SALVAR', 12, COLORS.cream, COLORS.wood);
+    const status = addText(this, width / 2, panelY + 40 * s, isTouch() ? '> SALVAR <' : 'ENTER PARA SALVAR', isTouch() ? 16 : 12, COLORS.cream, COLORS.wood);
 
     const inputHandler = new PlayerInputHandler(this, width / 2, panelY - 18 * s, Math.round(460 * s), async (name) => {
       inputHandler.disableInput();
@@ -56,6 +51,8 @@ export default class GameOverScene extends Phaser.Scene {
         status.setY(panelY);
       }
     });
+    // Tocar/clicar no texto também salva
+    makeClickable(status, () => inputHandler.submit());
 
     const goTo = (key: string) => {
       this.musicController.stopMusic();

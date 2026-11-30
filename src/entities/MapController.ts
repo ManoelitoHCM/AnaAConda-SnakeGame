@@ -1,68 +1,45 @@
 import 'phaser';
 
+export const TILE = 32;
+
+/**
+ * Mapa do Tiled desenhado a partir de (0, 0) do mundo.
+ * Coordenadas da cobra e das maçãs são em tiles: (x, y) ocupa o pixel x*32..x*32+31.
+ * A borda de arbustos (primeira/última linha e coluna) é parede.
+ */
 export default class GameMap {
-    private scene: Phaser.Scene;
-    private tilemap: Phaser.Tilemaps.Tilemap;
-    private tileset: Phaser.Tilemaps.Tileset;
-    private groundLayer: Phaser.Tilemaps.TilemapLayer;
-    private mapBounds: { width: number; height: number };
-    private offsetX: number;
-    private offsetY: number;
+  private tilemap: Phaser.Tilemaps.Tilemap;
 
-    constructor(
-        scene: Phaser.Scene,
-        tilemapKey: string,
-        tilesetKey: string,
-        tilesetImageKey: string,
-        camera: Phaser.Cameras.Scene2D.Camera
-    ) {
-        this.scene = scene;
+  constructor(scene: Phaser.Scene, tilemapKey: string, tilesetKey: string, tilesetImageKey: string) {
+    this.tilemap = scene.make.tilemap({ key: tilemapKey });
+    const tileset = this.tilemap.addTilesetImage(tilesetKey, tilesetImageKey);
+    const layer = this.tilemap.createLayer('terrain', tileset, 0, 0);
 
-        // Criar o tilemap
-        this.tilemap = this.scene.make.tilemap({ key: tilemapKey });
-        this.tileset = this.tilemap.addTilesetImage(tilesetKey, tilesetImageKey);
-
-        // Calcular offsets para centralizar o mapa
-        this.offsetX = (camera.width - this.tilemap.widthInPixels) / 2;
-        this.offsetY = (camera.height - this.tilemap.heightInPixels) / 2;
-
-        // Criar a camada de terreno com os offsets aplicados
-        this.groundLayer = this.tilemap.createLayer('terrain', this.tileset, this.offsetX, this.offsetY);
-
-        if (!this.groundLayer) {
-            throw new Error('A camada "terrain" não foi encontrada. Verifique o nome no Tiled.');
-        }
-
-        // Configurar colisão na camada de terreno
-        this.groundLayer.setCollisionByProperty({ collides: true });
-
-        // Definir os limites do mapa
-        this.mapBounds = {
-            width: this.tilemap.widthInPixels,
-            height: this.tilemap.heightInPixels,
-        };
-
-        // Configurar os limites da câmera
-        this.scene.cameras.main.setBounds(0, 0, this.mapBounds.width, this.mapBounds.height);
-        this.scene.cameras.main.centerOn(this.mapBounds.width / 2, this.mapBounds.height / 2);
+    if (!layer) {
+      throw new Error('A camada "terrain" não foi encontrada. Verifique o nome no Tiled.');
     }
+  }
 
-    // Retorna os limites do mapa
-    getBounds(): { width: number; height: number } {
-        return this.mapBounds;
-    }
+  get widthInTiles(): number {
+    return this.tilemap.width;
+  }
 
-    // // Verifica se uma posição está fora dos limites do mapa
-    isOutOfBounds(x: number, y: number): boolean {
-        // Verificar se está fora dos limites
-        return this.offsetX / 32 >= x || (this.offsetY + 20) / 32 > y || x >= (this.getBounds().width + this.offsetX) / 32 || y + 0.5 > (this.getBounds().height + this.offsetY) / 32;
-    }
+  get heightInTiles(): number {
+    return this.tilemap.height;
+  }
 
-    getOffsets(): { offsetX: number; offsetY: number } {
-        return {
-            offsetX: this.offsetX,
-            offsetY: this.offsetY
-        };
-    }
+  getBounds(): { width: number; height: number } {
+    return { width: this.tilemap.widthInPixels, height: this.tilemap.heightInPixels };
+  }
 
+  isOutOfBounds(x: number, y: number): boolean {
+    return x <= 0 || y <= 0 || x >= this.widthInTiles - 1 || y >= this.heightInTiles - 1;
+  }
+
+  // Zoom para o mapa inteiro caber na tela, ocupando o máximo de espaço
+  fitCamera(camera: Phaser.Cameras.Scene2D.Camera): void {
+    const { width, height } = this.getBounds();
+    camera.setZoom(Math.min(camera.width / width, camera.height / height));
+    camera.centerOn(width / 2, height / 2);
+  }
 }

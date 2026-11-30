@@ -51,7 +51,8 @@ module.exports = {
   },
   devServer: {
     static: path.resolve(__dirname, './dist'),
-    host: 'localhost',
+    host: '0.0.0.0', // permite abrir pelo celular na mesma rede Wi-Fi
+    allowedHosts: 'all',
     port: 8080,
     open: false,
     hot: true,

@@ -29,9 +29,14 @@ export default class Menu {
     this.items = items;
 
     const s = uiScale(scene);
-    const width = Math.round(360 * s);
     const height = Math.round(64 * s);
     const gap = Math.round(20 * s);
+
+    // Todos os botões com a mesma largura, cabendo o maior texto
+    const labels = items.map((item) =>
+      scene.add.text(0, 0, item.label, { fontFamily: FONT, fontSize: fontSize(scene, 20), color: COLORS.cream }).setOrigin(0.5),
+    );
+    const width = Math.max(Math.round(360 * s), ...labels.map((t) => Math.ceil(t.width + 48 * s)));
 
     items.forEach((item, i) => {
       const by = y + i * (height + gap);
@@ -39,9 +44,7 @@ export default class Menu {
       const hover = scene.add
         .nineslice(x, by, 'ui-button-hover', undefined, width, height, 16, 16, 16, 16)
         .setVisible(false);
-      const text = scene.add
-        .text(x, by + 2, item.label, { fontFamily: FONT, fontSize: fontSize(scene, 20), color: COLORS.cream })
-        .setOrigin(0.5);
+      const text = labels[i].setPosition(x, by + 2).setDepth(1);
 
       normal.setInteractive({ cursor: 'pointer' });
       normal.on('pointerover', () => this.select(i));

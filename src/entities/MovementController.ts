@@ -8,9 +8,13 @@ type DirectionKeys = {
   right: Phaser.Input.Keyboard.Key;
 };
 
+// Distância mínima (px de tela) para um deslize contar como comando
+const SWIPE_MIN = 24;
+
 export default class MovementController {
   private snake: Snake;
   private keySets: DirectionKeys[];
+  private swipeStart: Phaser.Math.Vector2 | null = null;
 
   constructor(scene: Phaser.Scene, snake: Snake) {
     this.snake = snake;
@@ -31,6 +35,28 @@ export default class MovementController {
     ) as DirectionKeys;
 
     this.keySets = [arrows, wasd];
+
+    // Celular: deslizar o dedo. A direção vira assim que o dedo anda o suficiente,
+    // sem esperar soltar; dá para emendar curvas num deslize só.
+    scene.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      this.swipeStart = new Phaser.Math.Vector2(p.x, p.y);
+    });
+    scene.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (!p.isDown || !this.swipeStart) return;
+      const dx = p.x - this.swipeStart.x;
+      const dy = p.y - this.swipeStart.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN) return;
+
+      if (Math.abs(dx) > Math.abs(dy)) {
+        this.snake.setDirection(dx > 0 ? 1 : 3);
+      } else {
+        this.snake.setDirection(dy > 0 ? 2 : 0);
+      }
+      this.swipeStart.set(p.x, p.y);
+    });
+    scene.input.on('pointerup', () => {
+      this.swipeStart = null;
+    });
   }
 
   public updateDirection(): void {

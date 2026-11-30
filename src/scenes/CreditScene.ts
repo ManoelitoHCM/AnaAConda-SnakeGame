@@ -1,5 +1,5 @@
 import 'phaser';
-import { addBackground, addPanel, addText, COLORS, uiScale } from '../ui/theme';
+import { addBackground, addPanel, addText, COLORS, isTouch, makeClickable, relayoutOnResize, uiScale } from '../ui/theme';
 
 export default class CreditsScene extends Phaser.Scene {
   constructor() {
@@ -27,7 +27,9 @@ export default class CreditsScene extends Phaser.Scene {
       addText(this, width / 2, height / 2 - 90 * s + i * 44 * s, line, 16, COLORS.cream, COLORS.wood);
     });
 
-    addText(this, width / 2, height - 30 * s, 'ESC - VOLTAR', 16);
-    this.input.keyboard.on('keydown-ESC', () => this.scene.start('MainScene'));
+    const back = () => this.scene.start('MainScene');
+    makeClickable(addText(this, width / 2, height - 30 * s, isTouch() ? '< VOLTAR' : 'ESC - VOLTAR', 16), back);
+    this.input.keyboard.on('keydown-ESC', back);
+    relayoutOnResize(this);
   }
 }

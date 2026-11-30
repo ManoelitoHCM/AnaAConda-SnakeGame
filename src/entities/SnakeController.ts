@@ -110,8 +110,9 @@ export default class Snake {
 
         for (let i = 0; i < this.segments.length; i++) {
             const segment = this.segments[i];
-            const tileX = segment.x * this.tileWidth;
-            const tileY = segment.y * this.tileHeight;
+            // Centro da casa (x, y) do mapa
+            const tileX = segment.x * this.tileWidth + this.tileWidth / 2;
+            const tileY = segment.y * this.tileHeight + this.tileHeight / 2;
 
             let tx = 0;
             let ty = 0;

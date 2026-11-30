@@ -1,9 +1,8 @@
 import 'phaser';
 import MusicController from '../entities/MusicController';
 import Menu from '../ui/Menu';
-import { addBackground, addText, COLORS } from '../ui/theme';
+import { addBackground, addText, COLORS, uiScale, relayoutOnResize } from '../ui/theme';
 
-import menuMusic from '../assets/soundtrack/main-scene.mp3';
 
 export default class MainScene extends Phaser.Scene {
   private static musicController: MusicController | null = null;
@@ -12,15 +11,11 @@ export default class MainScene extends Phaser.Scene {
     super({ key: 'MainScene' });
   }
 
-  preload(): void {
-    this.load.audio('menuMusic', menuMusic);
-  }
-
   create(): void {
     const { width, height } = this.scale;
     addBackground(this, 'bg-day');
     addText(this, width / 2, height * 0.17, 'ANA CONDA', 64, COLORS.sun);
-    addText(this, width / 2, height * 0.17 + 70, 'O JOGO', 24);
+    addText(this, width / 2, height * 0.17 + 70 * uiScale(this), 'O JOGO', 24);
 
     // Verificar se a música já está tocando para evitar duplicatas
     if (!MainScene.musicController) {
@@ -46,5 +41,7 @@ export default class MainScene extends Phaser.Scene {
       width / 2,
       height * 0.42,
     );
+
+    relayoutOnResize(this);
   }
 }

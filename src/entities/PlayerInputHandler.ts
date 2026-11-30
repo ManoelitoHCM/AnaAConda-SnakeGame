@@ -1,31 +1,70 @@
+import 'phaser';
 import { PLAYER_NAME_PATTERN } from '../services/ScoreService';
-import { FONT, fontSize } from '../ui/theme';
+import { FONT, fontSize, isTouch } from '../ui/theme';
 
+/**
+ * Campo de nome como <input> HTML comum, posicionado por cima do canvas.
+ * (O canvas ocupa a janela inteira sem zoom, então coordenada da cena = pixel da página.)
+ */
 export default class PlayerInputHandler {
-  private inputElement: Phaser.GameObjects.DOMElement;
   private input: HTMLInputElement;
+  private onSave: (playerName: string) => void;
 
   constructor(scene: Phaser.Scene, x: number, y: number, width: number, onSave: (playerName: string) => void) {
-    this.inputElement = scene.add.dom(x, y).createFromHTML(`
-      <input type="text" id="playerName" placeholder="SEU NOME" maxlength="20" autocomplete="off"
-        style="font-family: ${FONT}; font-size: ${fontSize(scene, 18)}; width: ${width}px; padding: 10px;
-               box-sizing: border-box; border: 4px solid #3b2414; background: #fff7d6; color: #2a170c;
-               text-align: center; text-transform: uppercase; outline: none;">
-    `);
-    this.input = this.inputElement.getChildByID('playerName') as HTMLInputElement;
-    this.input.focus();
-
-    this.input.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter') return;
-      const playerName = this.input.value.trim();
-
-      // Mesma validação do ScoreService e do firestore.rules
-      if (PLAYER_NAME_PATTERN.test(playerName)) {
-        onSave(playerName);
-      } else {
-        alert('Use até 20 caracteres: letras sem acento, números ou hífen.');
-      }
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.id = 'playerName';
+    input.placeholder = 'SEU NOME';
+    input.maxLength = 20;
+    input.autocomplete = 'off';
+    input.enterKeyHint = 'done';
+    Object.assign(input.style, {
+      position: 'fixed',
+      left: `${x - width / 2}px`,
+      top: `${y}px`,
+      transform: 'translateY(-50%)',
+      zIndex: '5',
+      width: `${width}px`,
+      boxSizing: 'border-box',
+      padding: '10px',
+      border: '4px solid #3b2414',
+      background: '#fff7d6',
+      color: '#2a170c',
+      fontFamily: FONT,
+      fontSize: fontSize(scene, 18),
+      textAlign: 'center',
+      textTransform: 'uppercase',
+      outline: 'none',
+      userSelect: 'text',
+      touchAction: 'manipulation',
     });
+    // Dentro do mesmo elemento do canvas: em tela cheia só ele aparece
+    (scene.game.canvas.parentElement ?? document.body).appendChild(input);
+    this.input = input;
+    this.onSave = onSave;
+
+    // No celular o foco automático abriria o teclado virtual por cima da tela
+    if (!isTouch()) input.focus();
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') this.submit();
+    });
+
+    // Sai da tela junto com a cena
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.removeInput());
+  }
+
+  // Enter no teclado (inclusive o "Ir" do teclado do celular) ou o botão SALVAR
+  submit(): void {
+    if (this.input.disabled) return;
+    const playerName = this.input.value.trim();
+
+    // Mesma validação do ScoreService e do firestore.rules
+    if (PLAYER_NAME_PATTERN.test(playerName)) {
+      this.onSave(playerName);
+    } else {
+      alert('Use até 20 caracteres: letras sem acento, números ou hífen.');
+    }
   }
 
   disableInput(): void {
@@ -34,6 +73,6 @@ export default class PlayerInputHandler {
 
   removeInput(): void {
     this.input.blur();
-    this.inputElement.destroy();
+    this.input.remove();
   }
 }

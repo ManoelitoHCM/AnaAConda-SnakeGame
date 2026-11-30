@@ -12,15 +12,49 @@ export const COLORS = {
   night: '#151a33',
 };
 
-// Telas foram pensadas em 1280x720; tudo escala a partir disso
+// Telas foram pensadas em 1280x720; tudo escala a partir disso.
+// O piso de 0.5 mantém textos e botões legíveis/tocáveis em celular.
 export function uiScale(scene: Phaser.Scene): number {
   const { width, height } = scene.scale;
-  return Math.min(width / 1280, height / 720);
+  return Math.max(0.5, Math.min(width / 1280, height / 720));
+}
+
+// Tela de toque (celular/tablet)
+export function isTouch(): boolean {
+  return window.matchMedia('(pointer: coarse)').matches;
+}
+
+// Celular em pé: o jogo fica pausado atrás do aviso "gire o celular"
+export function isPortraitTouch(): boolean {
+  return isTouch() && window.matchMedia('(orientation: portrait)').matches;
+}
+
+/**
+ * Recria a tela quando a janela muda de tamanho (girar o celular, redimensionar o navegador).
+ * Espera o tamanho estabilizar para não recriar várias vezes seguidas.
+ */
+export function relayoutOnResize(scene: Phaser.Scene): void {
+  let timer: Phaser.Time.TimerEvent | null = null;
+  const onResize = () => {
+    timer?.remove();
+    timer = scene.time.delayedCall(150, () => scene.scene.restart());
+  };
+  scene.scale.on('resize', onResize);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off('resize', onResize));
+}
+
+// Texto que também funciona como botão (toque ou clique)
+export function makeClickable<T extends Phaser.GameObjects.GameObject>(obj: T, action: () => void): T {
+  obj.setInteractive({ cursor: 'pointer' }).on('pointerup', action);
+  return obj;
 }
 
 // A fonte pixel fica nítida em múltiplos de 8
 export function fontSize(scene: Phaser.Scene, base: number): string {
-  const size = Math.max(8, Math.round((base * uiScale(scene)) / 8) * 8);
+  const s = uiScale(scene);
+  // Em telas pequenas arredonda para cima, senão os textos ficam miúdos demais
+  const steps = (base * s) / 8;
+  const size = Math.max(8, (s < 0.8 ? Math.ceil(steps) : Math.round(steps)) * 8);
   return `${size}px`;
 }
 
