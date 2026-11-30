@@ -53,5 +53,5 @@ jobs:
           # Testa a credencial e mostra o motivo real se o Google recusar
           npm install --no-save --silent google-auth-library
           node -e "new (require('google-auth-library').GoogleAuth)({scopes:['https://www.googleapis.com/auth/cloud-platform']}).getAccessToken().then(()=>console.log('Credencial OK')).catch(e=>{console.error('Google recusou a credencial:', e.message);process.exit(1)})"
-          npx --yes firebase-tools@latest deploy --only hosting,firestore:rules --non-interactive
+          npx --yes firebase-tools@latest deploy --only hosting,firestore:rules --non-interactive --message "commit ${GITHUB_SHA::7}"
           rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
