@@ -4,7 +4,10 @@ import GameMap, { TILE } from '../entities/MapController';
 import AppleController from '../entities/AppleController';
 import MusicController from '../entities/MusicController';
 import MovementController from '../entities/MovementController';
+import PowerUpManager from '../entities/PowerUpManager';
 import { isPortraitTouch } from '../ui/theme';
+import { getSelectedSkin } from '../services/ProgressService';
+import { skinTextureKey } from '../game/skins';
 
 
 export default class GameScene extends Phaser.Scene {
@@ -13,7 +16,9 @@ export default class GameScene extends Phaser.Scene {
   private appleController: AppleController;
   private musicController: MusicController;
   private movementController: MovementController;
-  private score: number = 0;
+  private powerUps: PowerUpManager;
+  private score: number = 0; // pode ter fração por causa do x1,5; mostra-se arredondado para baixo
+  private applesEaten: number = 0;
   private pauseKey: Phaser.Input.Keyboard.Key;
   private isHighSpeedMusicPlaying: boolean = false;
 
@@ -23,7 +28,9 @@ export default class GameScene extends Phaser.Scene {
 
   create(): void {
     this.score = 0;
+    this.applesEaten = 0;
     this.isHighSpeedMusicPlaying = false;
+    const skinKey = skinTextureKey(getSelectedSkin().id);
     this.registry.set('score', 0);
 
     this.gameMap = new GameMap(this, 'map', 'tile_set', 'tile_set');
@@ -33,16 +40,19 @@ export default class GameScene extends Phaser.Scene {
     // Começa no meio do mapa, indo para a direita
     const startX = Math.floor(this.gameMap.widthInTiles / 2);
     const startY = Math.floor(this.gameMap.heightInTiles / 2);
-    this.snake = new Snake(this, startX, startY, 1, 0.01, 4, 'snakeSprite', TILE, TILE);
+    this.snake = new Snake(this, startX, startY, 1, 0.01, 4, skinKey, TILE, TILE);
     this.snake.drawSnake();
 
-    this.appleController = new AppleController(this, this.gameMap, 'snakeSprite', 15);
+    this.appleController = new AppleController(this, this.gameMap, skinKey, 15);
     this.appleController.addApple(this.snake);
 
     this.musicController = new MusicController(this, 'backgroundMusic');
     this.musicController.playMusic();
 
     this.movementController = new MovementController(this, this.snake);
+    this.powerUps = new PowerUpManager(this, this.gameMap, this.snake, this.appleController, this.movementController, () =>
+      Math.floor(this.score),
+    );
 
     this.pauseKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
@@ -60,6 +70,11 @@ export default class GameScene extends Phaser.Scene {
       // Limpa ao sair do jogo para o campo de nome do Game Over receber todas as teclas.
       this.input.keyboard.clearCaptures();
     });
+  }
+
+  // Lido pela HUD para mostrar os efeitos ativos
+  public getActiveEffects() {
+    return this.powerUps?.getActiveEffects() ?? [];
   }
 
   // Chamado pela tecla ESC e pelo botão de pause da HUD
@@ -88,12 +103,16 @@ export default class GameScene extends Phaser.Scene {
         return;
       }
 
+      this.powerUps.checkCollision(nextMove);
+
       if (this.appleController.checkCollisionWithSnake(this.snake)) {
         this.snake.grow();
-        this.score += 1;
-        this.registry.set('score', this.score);
+        this.applesEaten += 1;
+        this.score += this.powerUps.scoreMultiplier();
+        this.registry.set('score', Math.floor(this.score));
 
-        if (this.score % 5 === 0 && this.score < 20) {
+        // Acelera a cada 5 maçãs, até 20
+        if (this.applesEaten % 5 === 0 && this.applesEaten <= 20) {
           this.snake.increaseSpeed(0.002);
         }
 
@@ -102,7 +121,7 @@ export default class GameScene extends Phaser.Scene {
           this.isHighSpeedMusicPlaying = true;
         }
 
-        this.appleController.addApple(this.snake, this.score % 10 === 0 ? 2 : 1);
+        this.appleController.addApple(this.snake, this.applesEaten % 10 === 0 ? 2 : 1);
       }
 
       this.snake.move();
@@ -114,6 +133,6 @@ export default class GameScene extends Phaser.Scene {
   private gameOver(): void {
     this.musicController.stopMusic();
     this.input.keyboard.removeAllListeners();
-    this.scene.start('GameOverScene', { score: this.score });
+    this.scene.start('GameOverScene', { score: Math.floor(this.score) });
   }
 }

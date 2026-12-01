@@ -14,6 +14,11 @@ export default class Snake {
     private directions: number[][] = [[0, -1], [1, 0], [0, 1], [-1, 0]];
     private sprites: Phaser.GameObjects.Sprite[]; // Array para armazenar os sprites da cobra
 
+    // Modificadores dos power-ups
+    public speedMultiplier = 1;
+    public ghost = false; // atravessa o próprio corpo
+    private tint: number | null = null;
+
     constructor(
         scene: Phaser.Scene,
         x: number,
@@ -59,7 +64,7 @@ export default class Snake {
 
     canMove(deltaTime: number): boolean {
         this.moveDelay += deltaTime;
-        const maxMoveDelay = 1 / this.speed;
+        const maxMoveDelay = 1 / (this.speed * this.speedMultiplier);
         if (this.moveDelay >= maxMoveDelay) {
             // Guarda o tempo excedente para o próximo passo (ritmo estável independente do FPS).
             // O Math.min evita uma rajada de passos depois de um travamento ou da aba ficar em segundo plano.
@@ -89,6 +94,7 @@ export default class Snake {
     }
 
     public checkSelfCollision(x: number, y: number): boolean {
+        if (this.ghost) return false;
         // A cauda libera a casa dela neste mesmo passo, a menos que a cobra esteja crescendo
         const body = this.growSegments > 0 ? this.segments.slice(1) : this.segments.slice(1, -1);
         return body.some(segment => segment.x === x && segment.y === y);
@@ -172,7 +178,20 @@ export default class Snake {
                 sprite.setPosition(tileX, tileY);
                 sprite.setFrame(frameIndex);
             }
+            if (this.tint === null) sprite.clearTint(); else sprite.setTint(this.tint);
+            sprite.setAlpha(this.ghost ? 0.55 : 1);
         }
+    }
+
+    // Remove partes da cauda, mantendo pelo menos 3
+    public shrink(amount: number): void {
+        const keep = Math.max(3, this.segments.length - amount);
+        this.segments.length = keep;
+        this.growSegments = 0;
+    }
+
+    public setTint(color: number | null): void {
+        this.tint = color;
     }
 
     public increaseSpeed(amount: number): void {

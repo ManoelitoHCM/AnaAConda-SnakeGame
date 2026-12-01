@@ -15,6 +15,7 @@ export default class MovementController {
   private snake: Snake;
   private keySets: DirectionKeys[];
   private swipeStart: Phaser.Math.Vector2 | null = null;
+  public reversed = false; // armadilha: controles invertidos
 
   constructor(scene: Phaser.Scene, snake: Snake) {
     this.snake = snake;
@@ -48,9 +49,9 @@ export default class MovementController {
       if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN) return;
 
       if (Math.abs(dx) > Math.abs(dy)) {
-        this.snake.setDirection(dx > 0 ? 1 : 3);
+        this.turn(dx > 0 ? 1 : 3);
       } else {
-        this.snake.setDirection(dy > 0 ? 2 : 0);
+        this.turn(dy > 0 ? 2 : 0);
       }
       this.swipeStart.set(p.x, p.y);
     });
@@ -62,10 +63,14 @@ export default class MovementController {
   public updateDirection(): void {
     // A Snake ignora a direção oposta à atual, então basta repassar as teclas pressionadas
     for (const keys of this.keySets) {
-      if (keys.up.isDown) this.snake.setDirection(0);
-      if (keys.down.isDown) this.snake.setDirection(2);
-      if (keys.left.isDown) this.snake.setDirection(3);
-      if (keys.right.isDown) this.snake.setDirection(1);
+      if (keys.up.isDown) this.turn(0);
+      if (keys.down.isDown) this.turn(2);
+      if (keys.left.isDown) this.turn(3);
+      if (keys.right.isDown) this.turn(1);
     }
+  }
+
+  private turn(direction: number): void {
+    this.snake.setDirection(this.reversed ? (direction + 2) % 4 : direction);
   }
 }

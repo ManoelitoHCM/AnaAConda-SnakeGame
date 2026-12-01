@@ -8,7 +8,8 @@ import button from '../assets/ui/button.png';
 import buttonHover from '../assets/ui/button-hover.png';
 import mapJson from '../assets/images/map_json.json';
 import tileSetImage from '../assets/images/terrain_tiles_v2.png';
-import snakeSpriteSheet from '../assets/images/snake-graphics.png';
+import fruitsSheet from '../assets/images/fruits.png';
+import { SKINS, skinTextureKey } from '../game/skins';
 import menuMusic from '../assets/soundtrack/main-scene.mp3';
 import backgroundMusic from '../assets/soundtrack/game-start.mp3';
 import highSpeedMusic from '../assets/soundtrack/fast-snake.mp3';
@@ -36,7 +37,10 @@ export default class BootScene extends Phaser.Scene {
     // Jogo
     this.load.tilemapTiledJSON('map', mapJson);
     this.load.image('tile_set', tileSetImage);
-    this.load.spritesheet('snakeSprite', snakeSpriteSheet, { frameWidth: 64, frameHeight: 64 });
+    SKINS.forEach((skin) =>
+      this.load.spritesheet(skinTextureKey(skin.id), skin.image, { frameWidth: 64, frameHeight: 64 }),
+    );
+    this.load.spritesheet('fruits', fruitsSheet, { frameWidth: 64, frameHeight: 64 });
 
     // Músicas
     this.load.audio('menuMusic', menuMusic);

@@ -10,7 +10,7 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.keys().hasOnly(['name', 'score', 'timestamp'])
         && d.name is string && d.name.matches('^[a-zA-Z0-9-]{1,20}$')
-        && d.score is int && d.score >= 0 && d.score <= 600   // mapa 30x20 = 600 casas
+        && d.score is int && d.score >= 0 && d.score <= 3000  // teto com folga para os bônus x2 e x1,5
         && d.timestamp == request.time;                       // serverTimestamp(), não a hora do cliente
     }
 

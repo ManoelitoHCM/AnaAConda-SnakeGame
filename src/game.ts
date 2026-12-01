@@ -6,6 +6,8 @@ import MainScene from '@scenes/MainScene';
 import GameScene from '@scenes/GameScene';
 import PauseScene from '@scenes/PauseScene';
 import HudScene from '@scenes/HudScene';
+import SkinSelectScene from '@scenes/SkinSelectScene';
+import GuideScene from '@scenes/GuideScene';
 import GameOverScene from '@scenes/GameOverScene';
 import CreditsScene from '@scenes/CreditScene';
 import ScoreBoardScene from '@scenes/ScoreBoardScene';
@@ -33,7 +35,7 @@ window.addEventListener('load', async () => {
   const cfg: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
     parent: 'game',
-    scene: [BootScene, MainScene, ScoreBoardScene, GameScene, HudScene, PauseScene, GameOverScene, CreditsScene],
+    scene: [BootScene, MainScene, ScoreBoardScene, GameScene, HudScene, PauseScene, GameOverScene, CreditsScene, SkinSelectScene, GuideScene],
     backgroundColor: '#14261a',
     scale: {
       // O canvas acompanha o tamanho da janela; cada tela se reorganiza quando ele muda
@@ -50,5 +52,7 @@ window.addEventListener('load', async () => {
     },
   };
 
-  new Game(cfg);
+  const game = new Game(cfg);
+  // Só em desenvolvimento: acesso pelo console do navegador para depurar (window.game)
+  if (process.env.NODE_ENV !== 'production') (window as any).game = game;
 });

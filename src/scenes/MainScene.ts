@@ -35,11 +35,13 @@ export default class MainScene extends Phaser.Scene {
             this.scene.start('GameScene');
           },
         },
+        { label: 'ESCOLHA SUA COBRA', action: () => this.scene.start('SkinSelectScene') },
+        { label: 'COMO JOGAR', action: () => this.scene.start('GuideScene') },
         { label: 'PLACAR', action: () => this.scene.start('ScoreBoardScene') },
-        { label: 'CRÉDITOS', action: () => this.scene.start('CreditsScene') },
+        { label: 'CREDITOS', action: () => this.scene.start('CreditsScene') },
       ],
       width / 2,
-      height * 0.42,
+      height * 0.36,
     );
 
     relayoutOnResize(this);

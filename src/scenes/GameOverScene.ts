@@ -4,6 +4,7 @@ import PlayerInputHandler from '../entities/PlayerInputHandler';
 import ScoreService from '../services/ScoreService';
 import Menu from '../ui/Menu';
 import { addBackground, addPanel, addText, COLORS, isTouch, makeClickable, uiScale } from '../ui/theme';
+import { recordScore } from '../services/ProgressService';
 
 
 export default class GameOverScene extends Phaser.Scene {
@@ -30,6 +31,14 @@ export default class GameOverScene extends Phaser.Scene {
     addBackground(this, 'bg-dusk');
     addText(this, width / 2, height * 0.17, 'GAME OVER', 64, COLORS.orange, COLORS.night);
     addText(this, width / 2, height * 0.17 + 80 * s, `PONTOS: ${this.finalScore}`, 28, COLORS.cream, COLORS.night);
+
+    // Recorde local: libera cobras novas
+    const unlocked = recordScore(this.finalScore);
+    if (unlocked.length > 0) {
+      const names = unlocked.map((skin) => skin.name).join(', ');
+      const msg = addText(this, width / 2, height * 0.17 + 125 * s, `NOVA COBRA: ${names}!`, 16, COLORS.sun, COLORS.night);
+      this.tweens.add({ targets: msg, scale: 1.1, duration: 400, yoyo: true, repeat: -1 });
+    }
 
     // Painel com o campo de nome
     const panelY = height * 0.47;

@@ -13,7 +13,7 @@ export default class CreditsScene extends Phaser.Scene {
     addBackground(this, 'bg-day');
     this.add.rectangle(width / 2, height / 2, width, height, 0x0a141e, 0.45);
     addPanel(this, width / 2, height / 2, Math.round(1000 * s), Math.round(480 * s));
-    addText(this, width / 2, height / 2 - 180 * s, 'CRÉDITOS', 32, COLORS.sun, COLORS.wood);
+    addText(this, width / 2, height / 2 - 180 * s, 'CREDITOS', 32, COLORS.sun, COLORS.wood);
 
     const creditLines = [
       'Desenvolvido por: Manoelito Holanda',
