@@ -2,12 +2,50 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Ana Conda: jogo da cobrinha online grátis</title>
+  <meta name="description" content="Jogo da cobrinha grátis no navegador e no celular: colete maçãs e frutas especiais, libere 5 cobras e entre no ranking online.">
+  <!-- O mesmo site responde em web.app e firebaseapp.com: o canonical diz ao Google qual endereço indexar -->
+  <link rel="canonical" href="https://ana-conda-o-jogo.web.app/">
   <meta name="theme-color" content="#14261a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Ana Conda - O jogo</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+
+  <!-- Prévia do link no WhatsApp e nas redes (Open Graph); as URLs precisam ser absolutas -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ana Conda">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://ana-conda-o-jogo.web.app/">
+  <meta property="og:title" content="Ana Conda: jogo da cobrinha online grátis">
+  <meta property="og:description" content="Colete maçãs e frutas especiais, libere 5 cobras e entre no ranking online. Joga no navegador e no celular.">
+  <meta property="og:image" content="https://ana-conda-o-jogo.web.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Tela inicial do Ana Conda, com o menu do jogo sobre um gramado em pixel art.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Dados estruturados: dizem ao Google que a página é um jogo, grátis, em português -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Ana Conda",
+    "description": "Jogo da cobrinha em pixel art, com frutas especiais, 5 cobras para liberar e ranking online.",
+    "url": "https://ana-conda-o-jogo.web.app/",
+    "image": "https://ana-conda-o-jogo.web.app/og-image.png",
+    "inLanguage": "pt-BR",
+    "genre": ["Arcade", "Jogo da cobrinha"],
+    "gamePlatform": "Navegador",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Qualquer navegador moderno",
+    "playMode": "SinglePlayer",
+    "author": { "@type": "Person", "name": "Manoelito Holanda" },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
+  }
+  </script>
 
   <style type="text/css">
     html, body {
@@ -67,6 +105,105 @@
     @media (orientation: portrait) and (pointer: coarse) {
       #rotate { display: flex; }
     }
+
+    /* Capa: o que o jogo é, como se joga e o botão Jogar. É também o texto que o Google lê,
+       já que o jogo em si é desenhado num canvas. Some ao tocar em Jogar. */
+    #cover {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      overflow-y: auto;
+      touch-action: pan-y;
+      -webkit-user-select: text;
+      user-select: text;
+      background: #14261a;
+      color: #fff7d6;
+      font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    #cover[hidden] {
+      display: none;
+    }
+
+    #cover .content {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 48px 24px 32px;
+    }
+
+    #cover h1,
+    #cover .play {
+      font-family: 'PressStart2P', monospace;
+      font-weight: 400;
+    }
+
+    #cover h1 {
+      margin: 0 0 16px;
+      font-size: 40px;
+      line-height: 1.2;
+      color: #fff3b0;
+      text-align: center;
+    }
+
+    #cover .lead {
+      margin: 0 0 32px;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    #cover .play {
+      display: block;
+      margin: 0 auto 48px;
+      padding: 20px 48px;
+      border: 4px solid #2a170c;
+      border-radius: 8px;
+      background: #fff3b0;
+      color: #2a170c;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    #cover .play:hover {
+      background: #fff7d6;
+    }
+
+    #cover .play:focus-visible {
+      outline: 3px solid #ff9d5c;
+      outline-offset: 4px;
+    }
+
+    #cover h2 {
+      margin: 32px 0 8px;
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff3b0;
+    }
+
+    #cover ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    #cover li {
+      margin-bottom: 4px;
+    }
+
+    #cover footer {
+      margin-top: 48px;
+      font-size: 14px;
+      color: rgba(255, 247, 214, 0.7);
+    }
+
+    #cover a {
+      color: #fff3b0;
+    }
+
+    @media (max-height: 480px) {
+      #cover .content { padding-top: 24px; }
+      #cover h1 { font-size: 28px; }
+      #cover .lead { margin-bottom: 20px; }
+      #cover .play { margin-bottom: 32px; }
+    }
   </style>
 </head>
 <body>
@@ -77,5 +214,51 @@
       <div>GIRE O CELULAR<br>PARA JOGAR</div>
     </div>
   </div>
+
+  <main id="cover">
+    <div class="content">
+      <h1>Ana Conda</h1>
+      <p class="lead">O jogo da cobrinha com frutas especiais, cobras para liberar e ranking online. Grátis, no navegador do computador ou do celular.</p>
+      <button class="play" type="button">Jogar</button>
+
+      <section>
+        <h2>Como jogar</h2>
+        <ul>
+          <li>Mova a Ana com as setas ou W A S D. No celular, deslize o dedo na tela.</li>
+          <li>Cada maçã vale 1 ponto e faz a cobra crescer. As maçãs piscam e somem depois de um tempo.</li>
+          <li>A cada 5 maçãs a cobra fica mais rápida, até um limite. Nos níveis mais altos aparecem duas maçãs.</li>
+          <li>Bater na parede ou no próprio corpo encerra a partida. Pause com Esc, ou no botão II do celular.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Frutas especiais</h2>
+        <ul>
+          <li>Mirtilo, a partir de 5 pontos: a cobra fica mais lenta por 6 segundos.</li>
+          <li>Pimenta, a partir de 8: mais veloz, mas os pontos valem 1,5 por 5 segundos.</li>
+          <li>Carambola, a partir de 12: pontos em dobro por 8 segundos.</li>
+          <li>Kiwi, a partir de 18: a cobra encolhe 3 partes.</li>
+          <li>Uva, a partir de 25: atravessa o próprio corpo por 5 segundos.</li>
+          <li>Fruta podre, a partir de 30: controles invertidos por 4 segundos.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Cobras para escolher</h2>
+        <p>A Ana está liberada desde o começo. Coral, Píton, Naja e Albina chegam quando o seu recorde atinge 10, 25, 50 e 80 pontos.</p>
+      </section>
+
+      <section>
+        <h2>Ranking online</h2>
+        <p>Os 10 maiores recordes ficam no placar, com o apelido que você escolher (letras, números e hífen).</p>
+      </section>
+
+      <footer>
+        Feito por Manoelito Holanda com Phaser e TypeScript.
+        Músicas do Pixabay.
+        <a href="https://github.com/ManoelitoHCM/AnaAConda-SnakeGame">Código no GitHub</a>.
+      </footer>
+    </div>
+  </main>
 </body>
 </html>

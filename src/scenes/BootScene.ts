@@ -1,5 +1,6 @@
 import 'phaser';
-import { addBackground, addText, COLORS, uiScale, isTouch, relayoutOnResize } from '../ui/theme';
+import { addBackground, addText, COLORS, uiScale, relayoutOnResize } from '../ui/theme';
+import { waitForPlay } from '../ui/cover';
 
 import bgDay from '../assets/ui/bg-day.webp';
 import bgDusk from '../assets/ui/bg-dusk.webp';
@@ -12,15 +13,16 @@ import fruitsSheet from '../assets/images/fruits.png';
 import { SKINS, skinTextureKey } from '../game/skins';
 import menuMusic from '../assets/soundtrack/main-scene.mp3';
 import backgroundMusic from '../assets/soundtrack/game-start.mp3';
-import highSpeedMusic from '../assets/soundtrack/fast-snake.mp3';
-import gameOverMusic from '../assets/soundtrack/game-over.mp3';
 
 export default class BootScene extends Phaser.Scene {
+  private waitingPlay = false;
+
   constructor() {
     super({ key: 'BootScene' });
   }
 
-  // Carrega tudo de uma vez: depois nenhuma tela fica esperando download (importante no 4G)
+  // Carrega o que o menu e o começo da partida usam. As músicas da cobra veloz e do fim de jogo
+  // vêm depois, em segundo plano (LateAudioScene): são as maiores e só tocam bem mais tarde.
   preload(): void {
     const { width, height } = this.scale;
     const progress = addText(this, width / 2, height / 2, 'CARREGANDO 0%', 16);
@@ -45,8 +47,6 @@ export default class BootScene extends Phaser.Scene {
     // Músicas
     this.load.audio('menuMusic', menuMusic);
     this.load.audio('backgroundMusic', backgroundMusic);
-    this.load.audio('highSpeedMusic', highSpeedMusic);
-    this.load.audio('gameOverMusic', gameOverMusic);
   }
 
   create(): void {
@@ -55,32 +55,19 @@ export default class BootScene extends Phaser.Scene {
     addText(this, width / 2, height * 0.2, 'ANA CONDA', 64, COLORS.sun);
     addText(this, width / 2, height * 0.2 + 70 * uiScale(this), 'O JOGO', 24);
 
-    // O navegador só libera áudio depois de uma interação do jogador
-    const hint = addText(this, width / 2, height * 0.5, isTouch() ? 'TOQUE PARA COMEÇAR' : 'CLIQUE OU APERTE ENTER', 20);
-    this.tweens.add({ targets: hint, alpha: 0.2, duration: 600, yoyo: true, repeat: -1 });
+    // Começa a baixar as músicas da partida enquanto o jogador está na capa e no menu
+    if (!this.scene.isActive('LateAudioScene') && !this.cache.audio.exists('gameOverMusic')) {
+      this.scene.launch('LateAudioScene');
+    }
 
-    // Espera a tecla ser solta: assim o mesmo Enter não chega ao menu da próxima tela
-    let started = false;
-    const start = () => {
-      if (started) return;
-      started = true;
-      if (isTouch()) this.enterFullscreen();
-      this.scene.start('MainScene');
-    };
-    this.input.once('pointerup', start);
-    this.input.keyboard.once('keyup-ENTER', start);
-    this.input.keyboard.once('keyup-SPACE', start);
+    // O botão Jogar da capa (index.html) é a interação que libera áudio e tela cheia.
+    // Se o jogador tocou antes de terminar o carregamento, a promessa já está resolvida.
+    // A tela se recria ao girar ou redimensionar: o aguardo é registrado uma vez só.
+    if (!this.waitingPlay) {
+      this.waitingPlay = true;
+      waitForPlay().then(() => this.scene.start('MainScene'));
+    }
 
     relayoutOnResize(this);
-  }
-
-  // Celular: tela cheia e, onde o navegador permite (Android), trava na horizontal.
-  // No iPhone a trava não existe; lá vale o aviso "gire o celular".
-  private enterFullscreen(): void {
-    if (this.scale.isFullscreen) return;
-    this.scale.once('enterfullscreen', () => {
-      (screen.orientation as any)?.lock?.('landscape').catch(() => {});
-    });
-    this.scale.startFullscreen();
   }
 }

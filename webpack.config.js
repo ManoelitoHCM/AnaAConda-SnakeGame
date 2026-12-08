@@ -1,6 +1,7 @@
 const path = require('path');
 const htmlPlugin = require('html-webpack-plugin');
 const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
+const CopyPlugin = require('copy-webpack-plugin');
 
 const htmlPluginCfg = new htmlPlugin({
   template: path.resolve(__dirname, 'index.html'),
@@ -9,6 +10,9 @@ const htmlPluginCfg = new htmlPlugin({
 });
 
 const tsconfigPathsPluginCfg = new TsconfigPathsPlugin();
+
+// Arquivos servidos com o nome fixo, sem passar pelo bundle: ícones, imagem de prévia, robots, sitemap, manifesto
+const copyPluginCfg = new CopyPlugin({ patterns: [{ from: 'public', to: '.' }] });
 
 module.exports = {
   entry: './src/game.ts',
@@ -43,7 +47,7 @@ module.exports = {
       },
     ],
   },
-  plugins: [htmlPluginCfg],
+  plugins: [htmlPluginCfg, copyPluginCfg],
   // Jogo com músicas e telas cheias: o limite padrão de 244 KB não faz sentido aqui
   performance: {
     maxAssetSize: 3 * 1024 * 1024, // 3 MB
