@@ -2,3 +2,9 @@ node_modules
 dist
 serviceAccountKey.json
 .firebase
+
+# App Android: a chave de envio e os builds de release nunca vão para o Git
+android/keystore.properties
+*.jks
+*.keystore
+/release

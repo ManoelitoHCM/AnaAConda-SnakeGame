@@ -4,9 +4,12 @@ import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 // Config web do Firebase (apiKey, projectId...). Não é segredo: vai para o navegador de qualquer jeito.
 import firebaseConfig from "../config/serviceAccountKey.json";
+import { isNativeApp } from "../native/app";
 
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+// Analytics só no site. No app Android, o jogo não coleta dados de uso: na Play, a "Segurança dos
+// dados" fica só com o id anônimo do login e o apelido do placar.
+const analytics = isNativeApp ? null : getAnalytics(app);
 const auth = getAuth(app);
 const db = getFirestore(app);
 

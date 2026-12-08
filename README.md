@@ -21,8 +21,8 @@ Neste jogo, você controla **Ana**, a cobra, e precisa coletar maçãs mágicas 
 
 ## Como Jogar
 
-1. **Movimentação**: Use as teclas de seta ou `WASD` para mover a cobra.
-2. **Pause**: Pressione **ESC** para pausar ou retomar o jogo.
+1. **Movimentação**: Use as teclas de seta ou `WASD` para mover a cobra. No celular, use o analógico no canto esquerdo da tela ou deslize o dedo.
+2. **Pause**: Pressione **ESC** (no celular, o botão **II** ou o voltar do Android) para pausar ou retomar o jogo.
 3. **Música**: Use **M** para pausar/retomar a música e **N** para silenciá-la.
 4. **Objetivo**: Colete o máximo de maçãs possível e alcance a maior pontuação.
 
@@ -30,6 +30,10 @@ Neste jogo, você controla **Ana**, a cobra, e precisa coletar maçãs mágicas 
 
 - **Node.js** e **npm** instalados.
 - **Phaser** e **TypeScript** configurados no projeto.
+
+## App Android
+
+O jogo também é empacotado como app Android com o **Capacitor** (pasta `android/`): `npm run android:sync` copia o build para o projeto e `npm run android:open` abre no Android Studio. O passo a passo para publicar na Play Store está em [PLAY_STORE.md](PLAY_STORE.md).
 
 ## Créditos
 

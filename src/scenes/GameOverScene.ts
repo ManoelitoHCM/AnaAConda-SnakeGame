@@ -5,6 +5,7 @@ import ScoreService from '../services/ScoreService';
 import Menu from '../ui/Menu';
 import { addBackground, addPanel, addText, COLORS, isTouch, makeClickable, uiScale } from '../ui/theme';
 import { recordScore } from '../services/ProgressService';
+import { onBack } from '../ui/back';
 
 
 export default class GameOverScene extends Phaser.Scene {
@@ -78,6 +79,6 @@ export default class GameOverScene extends Phaser.Scene {
       height * 0.7,
     );
 
-    this.input.keyboard.on('keydown-ESC', () => goTo('MainScene'));
+    onBack(this, () => goTo('MainScene'));
   }
 }
