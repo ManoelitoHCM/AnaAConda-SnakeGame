@@ -4,7 +4,7 @@ Ana Conda é um jogo de estilo arcade desenvolvido em **Phaser** e **TypeScript*
 
 O jogo está atualmente hospedado no endereço: 
 
-https://ana-conda-o-jogo.firebaseapp.com/
+https://ana-conda-o-jogo.web.app/
 
 ## Visão Geral
 
