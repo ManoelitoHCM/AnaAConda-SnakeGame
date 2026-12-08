@@ -1,6 +1,7 @@
 import 'phaser';
 import ScoreService from '../services/ScoreService';
 import { addBackground, addPanel, addText, COLORS, isTouch, makeClickable, relayoutOnResize, uiScale } from '../ui/theme';
+import { onBack } from '../ui/back';
 
 export default class ScoreBoardScene extends Phaser.Scene {
   private scoreService: ScoreService;
@@ -26,7 +27,7 @@ export default class ScoreBoardScene extends Phaser.Scene {
     const loading = addText(this, width / 2, height / 2, 'CARREGANDO...', 16, COLORS.cream, COLORS.wood);
     const back = () => this.scene.start('MainScene');
     makeClickable(addText(this, width / 2, height - 30 * s, isTouch() ? '< VOLTAR' : 'ESC - VOLTAR', 16), back);
-    this.input.keyboard.on('keydown-ESC', back);
+    onBack(this, back);
     relayoutOnResize(this);
 
     const scores = await this.scoreService.getScores();

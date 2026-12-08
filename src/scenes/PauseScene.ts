@@ -1,6 +1,7 @@
 import 'phaser';
 import MusicController from '../entities/MusicController';
 import { addText, isTouch, makeClickable } from '../ui/theme';
+import { onBack } from '../ui/back';
 
 export default class PauseScene extends Phaser.Scene {
   private musicController: MusicController;
@@ -23,7 +24,7 @@ export default class PauseScene extends Phaser.Scene {
       this.scene.stop();
       this.scene.resume('GameScene');
     };
-    this.input.keyboard.once('keydown-ESC', resume);
+    onBack(this, resume, { once: true });
     makeClickable(overlay, resume);
   }
 }

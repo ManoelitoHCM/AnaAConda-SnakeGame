@@ -1,5 +1,7 @@
 import 'phaser';
 import Snake from './SnakeController';
+import { inStickZone } from '../ui/Joystick';
+import { isTouch } from '../ui/theme';
 
 type DirectionKeys = {
   up: Phaser.Input.Keyboard.Key;
@@ -15,7 +17,10 @@ export default class MovementController {
   private snake: Snake;
   private keySets: DirectionKeys[];
   private swipeStart: Phaser.Math.Vector2 | null = null;
+  private swipePointerId: number | null = null;
   public reversed = false; // armadilha: controles invertidos
+  // Direção segurada no analógico do celular (HudScene), ou null
+  public stickDirection: number | null = null;
 
   constructor(scene: Phaser.Scene, snake: Snake) {
     this.snake = snake;
@@ -39,11 +44,14 @@ export default class MovementController {
 
     // Celular: deslizar o dedo. A direção vira assim que o dedo anda o suficiente,
     // sem esperar soltar; dá para emendar curvas num deslize só.
+    // O lado esquerdo da tela é do analógico: um toque ali não conta como deslize.
     scene.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (isTouch() && inStickZone(p.x, scene.scale.width)) return;
+      this.swipePointerId = p.id;
       this.swipeStart = new Phaser.Math.Vector2(p.x, p.y);
     });
     scene.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (!p.isDown || !this.swipeStart) return;
+      if (!p.isDown || !this.swipeStart || p.id !== this.swipePointerId) return;
       const dx = p.x - this.swipeStart.x;
       const dy = p.y - this.swipeStart.y;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN) return;
@@ -55,13 +63,15 @@ export default class MovementController {
       }
       this.swipeStart.set(p.x, p.y);
     });
-    scene.input.on('pointerup', () => {
-      this.swipeStart = null;
+    scene.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+      if (p.id === this.swipePointerId) this.swipeStart = null;
     });
   }
 
   public updateDirection(): void {
     // A Snake ignora a direção oposta à atual, então basta repassar as teclas pressionadas
+    // (e o analógico, que funciona como uma tecla segurada)
+    if (this.stickDirection !== null) this.turn(this.stickDirection);
     for (const keys of this.keySets) {
       if (keys.up.isDown) this.turn(0);
       if (keys.down.isDown) this.turn(2);

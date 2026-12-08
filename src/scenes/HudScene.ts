@@ -1,6 +1,8 @@
 import 'phaser';
 import { ActiveEffect } from '../entities/PowerUpManager';
 import { addText, isTouch, makeClickable, uiScale } from '../ui/theme';
+import Joystick from '../ui/Joystick';
+import type GameScene from './GameScene';
 
 /** Placar, efeitos ativos e botão de pause por cima do jogo, no tamanho da tela (sem o zoom do mapa). */
 export default class HudScene extends Phaser.Scene {
@@ -23,6 +25,11 @@ export default class HudScene extends Phaser.Scene {
     const pause = addText(this, this.scale.width - margin, margin, isTouch() ? 'II' : 'ESC: PAUSAR', 16).setOrigin(1, 0);
     pause.setPadding(12, 8, 4, 8); // área de toque maior
     makeClickable(pause, () => (this.scene.get('GameScene') as any).pauseGame());
+
+    // Analógico no canto esquerdo, só em tela de toque
+    if (isTouch()) {
+      new Joystick(this, (direction) => (this.scene.get('GameScene') as GameScene).steer(direction));
+    }
 
     const onResize = () => pause.setX(this.scale.width - margin);
     this.scale.on('resize', onResize);
