@@ -1,5 +1,6 @@
 import 'phaser';
 import { addBackground, addPanel, addText, COLORS, isTouch, makeClickable, relayoutOnResize, uiScale } from '../ui/theme';
+import { onBack } from '../ui/back';
 
 export default class CreditsScene extends Phaser.Scene {
   constructor() {
@@ -29,7 +30,7 @@ export default class CreditsScene extends Phaser.Scene {
 
     const back = () => this.scene.start('MainScene');
     makeClickable(addText(this, width / 2, height - 30 * s, isTouch() ? '< VOLTAR' : 'ESC - VOLTAR', 16), back);
-    this.input.keyboard.on('keydown-ESC', back);
+    onBack(this, back);
     relayoutOnResize(this);
   }
 }

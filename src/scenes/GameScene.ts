@@ -8,6 +8,7 @@ import PowerUpManager from '../entities/PowerUpManager';
 import { isPortraitTouch } from '../ui/theme';
 import { getSelectedSkin } from '../services/ProgressService';
 import { skinTextureKey } from '../game/skins';
+import { onBack } from '../ui/back';
 
 
 export default class GameScene extends Phaser.Scene {
@@ -55,6 +56,8 @@ export default class GameScene extends Phaser.Scene {
     );
 
     this.pauseKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
+    // Voltar do Android pausa, como o ESC (que é lido no update)
+    onBack(this, () => this.pauseGame(), { esc: false });
 
     // Placar e botão de pause ficam numa cena por cima, sem o zoom do mapa
     this.scene.launch('HudScene');
@@ -63,8 +66,14 @@ export default class GameScene extends Phaser.Scene {
     const onResize = () => this.gameMap.fitCamera(this.cameras.main);
     this.scale.on('resize', onResize);
 
+    // Foi para outro app, atendeu uma ligação ou trocou de aba: ao voltar, a partida está pausada
+    // (sem isso, a cobra volta andando e pode bater antes de a pessoa perceber)
+    const onHidden = () => this.pauseGame();
+    this.game.events.on(Phaser.Core.Events.HIDDEN, onHidden);
+
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off('resize', onResize);
+      this.game.events.off(Phaser.Core.Events.HIDDEN, onHidden);
       this.scene.stop('HudScene');
       // As capturas de tecla são globais no Phaser e sobrevivem à troca de cena.
       // Limpa ao sair do jogo para o campo de nome do Game Over receber todas as teclas.
@@ -78,6 +87,11 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // Chamado pela tecla ESC e pelo botão de pause da HUD
+  // Analógico do celular (HudScene): a direção segurada, ou null com o dedo no centro ou fora dele
+  public steer(direction: number | null): void {
+    this.movementController.stickDirection = direction;
+  }
+
   public pauseGame(): void {
     if (!this.scene.isActive()) return;
     this.scene.pause();

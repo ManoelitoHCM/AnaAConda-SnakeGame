@@ -12,6 +12,10 @@ import GameOverScene from '@scenes/GameOverScene';
 import CreditsScene from '@scenes/CreditScene';
 import ScoreBoardScene from '@scenes/ScoreBoardScene';
 import LateAudioScene from '@scenes/LateAudioScene';
+import { isNativeApp, setupNativeApp } from './native/app';
+
+// No app Android a capa não aparece nem por um instante (o CSS do index.html esconde com esta classe)
+if (isNativeApp) document.documentElement.classList.add('native-app');
 
 export class Game extends Phaser.Game {
   constructor(config: Phaser.Types.Core.GameConfig) {
@@ -54,6 +58,7 @@ window.addEventListener('load', async () => {
   };
 
   const game = new Game(cfg);
+  setupNativeApp(game);
   // Só em desenvolvimento: acesso pelo console do navegador para depurar (window.game)
   if (process.env.NODE_ENV !== 'production') (window as any).game = game;
 });

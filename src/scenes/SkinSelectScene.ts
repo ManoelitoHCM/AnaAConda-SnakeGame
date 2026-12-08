@@ -2,6 +2,7 @@ import 'phaser';
 import { SKINS, skinTextureKey } from '../game/skins';
 import { getBestScore, getSelectedSkin, isUnlocked, selectSkin } from '../services/ProgressService';
 import { addBackground, addPanel, addText, COLORS, isTouch, makeClickable, relayoutOnResize, uiScale } from '../ui/theme';
+import { onBack } from '../ui/back';
 
 // Desenho de prévia: uma cobra em "S" com as mesmas peças do jogo (coluna, linha, frame)
 const PREVIEW: [number, number, number][] = [
@@ -70,6 +71,8 @@ export default class SkinSelectScene extends Phaser.Scene {
     };
     window.addEventListener('keydown', onKey);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('keydown', onKey));
+    // O ESC já está no onKey; aqui só o voltar do Android
+    onBack(this, back, { esc: false });
 
     // Deslizar para os lados no celular
     let startX: number | null = null;

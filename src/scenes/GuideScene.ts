@@ -2,6 +2,7 @@ import 'phaser';
 import { POWER_UPS } from '../game/powerUps';
 import { skinTextureKey } from '../game/skins';
 import { addBackground, addPanel, addText, COLORS, isTouch, makeClickable, relayoutOnResize, uiScale } from '../ui/theme';
+import { onBack } from '../ui/back';
 
 interface GuideRow {
   texture: string;
@@ -31,7 +32,7 @@ export default class GuideScene extends Phaser.Scene {
     // Controles: mostra os do aparelho em uso.
     // (Sem acentos nos textos: na fonte pixel as maiúsculas acentuadas ficam estranhas)
     const controls = isTouch()
-      ? ['MOVER: DESLIZE O DEDO NA TELA', 'PAUSAR: BOTAO II NO CANTO']
+      ? ['MOVER: ANALOGICO NA ESQUERDA OU DESLIZE', 'PAUSAR: BOTAO II NO CANTO']
       : ['MOVER: SETAS OU W A S D', 'PAUSAR: ESC'];
     controls.forEach((line, i) => addText(this, cx, cy - 200 * s + i * 34 * s, line, 12, COLORS.cream, COLORS.wood));
 
@@ -70,7 +71,7 @@ export default class GuideScene extends Phaser.Scene {
 
     const back = () => this.scene.start('MainScene');
     makeClickable(addText(this, cx, height - 30 * s, isTouch() ? '< VOLTAR' : 'ESC - VOLTAR', 16), back);
-    this.input.keyboard.on('keydown-ESC', back);
+    onBack(this, back);
     relayoutOnResize(this);
   }
 }

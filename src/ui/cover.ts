@@ -1,6 +1,7 @@
 // Capa do jogo (o <main id="cover"> do index.html): mostra o que é o jogo e o botão Jogar.
 // O toque em Jogar é a interação que o navegador exige para liberar áudio e tela cheia.
 
+import { isNativeApp } from '../native/app';
 import { isTouch } from './theme';
 
 let played: Promise<void> | null = null;
@@ -14,8 +15,10 @@ export function waitForPlay(): Promise<void> {
 function listen(resolve: () => void): void {
   const cover = document.getElementById('cover');
   const button = cover?.querySelector<HTMLButtonElement>('.play');
-  // Sem capa na página (outro index.html): começa direto
-  if (!cover || !button) {
+  // Sem capa na página (outro index.html) ou no app Android, que já abre em tela cheia, na horizontal
+  // e com o áudio liberado: começa direto
+  if (!cover || !button || isNativeApp) {
+    if (cover) cover.hidden = true;
     resolve();
     return;
   }

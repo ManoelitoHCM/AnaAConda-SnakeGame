@@ -63,11 +63,14 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* A tela inteira, menos o recorte da câmera e as bordas arredondadas (no iPhone deitado e no app
+       Android em tela cheia): o canvas acompanha o tamanho desta caixa */
     #game {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
+      position: fixed;
+      top: env(safe-area-inset-top, 0px);
+      right: env(safe-area-inset-right, 0px);
+      bottom: env(safe-area-inset-bottom, 0px);
+      left: env(safe-area-inset-left, 0px);
     }
 
     #game > canvas {
@@ -121,7 +124,8 @@
       font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     }
 
-    #cover[hidden] {
+    #cover[hidden],
+    .native-app #cover {
       display: none;
     }
 
@@ -224,7 +228,7 @@
       <section>
         <h2>Como jogar</h2>
         <ul>
-          <li>Mova a Ana com as setas ou W A S D. No celular, deslize o dedo na tela.</li>
+          <li>Mova a Ana com as setas ou W A S D. No celular, use o analógico no canto esquerdo ou deslize o dedo na tela.</li>
           <li>Cada maçã vale 1 ponto e faz a cobra crescer. As maçãs piscam e somem depois de um tempo.</li>
           <li>A cada 5 maçãs a cobra fica mais rápida, até um limite. Nos níveis mais altos aparecem duas maçãs.</li>
           <li>Bater na parede ou no próprio corpo encerra a partida. Pause com Esc, ou no botão II do celular.</li>
