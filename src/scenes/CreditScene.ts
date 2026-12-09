@@ -1,6 +1,11 @@
 import 'phaser';
 import { addBackground, addPanel, addText, COLORS, isTouch, makeClickable, relayoutOnResize, uiScale } from '../ui/theme';
 import { onBack } from '../ui/back';
+import { isNativeApp } from '../native/app';
+
+// No app, a política abre no navegador do celular: o Capacitor manda para fora todo endereço que não é
+// do próprio app, e o jogo continua aberto por trás. No site, é a página public/privacidade.html.
+const PRIVACY_URL = 'https://ana-conda-o-jogo.web.app/privacidade.html';
 
 export default class CreditsScene extends Phaser.Scene {
   constructor() {
@@ -26,6 +31,12 @@ export default class CreditsScene extends Phaser.Scene {
     ];
     creditLines.forEach((line, i) => {
       addText(this, width / 2, height / 2 - 90 * s + i * 44 * s, line, 16, COLORS.cream, COLORS.wood);
+    });
+
+    // A Play exige o link da política dentro do app, e no app não há a capa com o rodapé
+    const privacy = addText(this, width / 2, height / 2 + 185 * s, 'Política de privacidade', 16, COLORS.sun, COLORS.wood);
+    makeClickable(privacy, () => {
+      window.location.href = isNativeApp ? PRIVACY_URL : '/privacidade.html';
     });
 
     const back = () => this.scene.start('MainScene');

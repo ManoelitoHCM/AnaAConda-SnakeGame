@@ -66,9 +66,9 @@ O nome do pacote, `io.github.manoelitohcm.anaconda` (`capacitor.config.ts`), **n
 
 ## 5. Antes do primeiro envio
 
-- [ ] **Política de privacidade** publicada no site (a Play exige o link). Falta escolher o e-mail de contato do jogo.
+- [x] **Política de privacidade**: `public/privacidade.html`, no ar em https://ana-conda-o-jogo.web.app/privacidade.html depois do merge na `main`. O jogo também a abre em Créditos (a Play exige o link dentro do app). Mudou o que o jogo coleta (anúncios, por exemplo)? Atualize a página e a data da versão.
 - [ ] **Licenças** das imagens (`fruits.png`, `terrain_tiles_v2.png`, `bg-day.webp`, `bg-dusk.webp`, as da interface e das cobras): na loja, o jogo é distribuído; confirme que cada uma permite.
-- [ ] **Teste no celular** com o APK de release: salvar um recorde (testa o login anônimo dentro do app), som, analógico, voltar, sair e voltar no meio da partida.
+- [ ] **Teste no celular** com o APK de release: salvar um recorde (testa o login anônimo dentro do app), som, analógico, voltar, sair e voltar no meio da partida, e Créditos › Política de privacidade (abre no navegador do celular; voltar retorna ao jogo).
 
 ## 6. Ficha da loja (uma vez)
 
@@ -91,7 +91,7 @@ No Play Console: **Criar app** → nome "Ana Conda: Jogo da Cobrinha", portuguê
 - **Ícone 512×512:** `store/icon-512.png`.
 - **Imagem de destaque 1024×500:** `store/feature-graphic.png`.
 - **Capturas de tela** (1920×1080, deitadas): `store/screenshots/` (menu, partida com o analógico, escolha da cobra, como jogar).
-- **E-mail de contato** e **política de privacidade**: os do item 5.
+- **E-mail de contato:** `mhcm.dev@gmail.com` (o mesmo do Meu Cofrinho). **Política de privacidade:** https://ana-conda-o-jogo.web.app/privacidade.html.
 - O link do código na descrição é o que a GPL pede a quem distribui o app.
 
 ## 7. Conteúdo do app (uma vez)
