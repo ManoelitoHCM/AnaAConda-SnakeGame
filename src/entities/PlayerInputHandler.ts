@@ -4,7 +4,9 @@ import { FONT, fontSize, isTouch } from '../ui/theme';
 
 /**
  * Campo de nome como <input> HTML comum, posicionado por cima do canvas.
- * (O canvas ocupa a janela inteira sem zoom, então coordenada da cena = pixel da página.)
+ * Fica dentro do #game, a caixa do canvas, com posição absoluta: coordenada da cena = pixel do
+ * #game. Com posição fixa ele seria medido pela janela e ficaria deslocado do painel pela borda
+ * que o #game deixa para o recorte da câmera (celular deitado).
  */
 export default class PlayerInputHandler {
   private input: HTMLInputElement;
@@ -19,7 +21,7 @@ export default class PlayerInputHandler {
     input.autocomplete = 'off';
     input.enterKeyHint = 'done';
     Object.assign(input.style, {
-      position: 'fixed',
+      position: 'absolute',
       left: `${x - width / 2}px`,
       top: `${y}px`,
       transform: 'translateY(-50%)',
