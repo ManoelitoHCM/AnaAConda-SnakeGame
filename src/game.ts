@@ -17,12 +17,6 @@ import { isNativeApp, setupNativeApp } from './native/app';
 // No app Android a capa não aparece nem por um instante (o CSS do index.html esconde com esta classe)
 if (isNativeApp) document.documentElement.classList.add('native-app');
 
-export class Game extends Phaser.Game {
-  constructor(config: Phaser.Types.Core.GameConfig) {
-    super(config);
-  }
-}
-
 // A fonte pixel precisa estar carregada antes do Phaser desenhar qualquer texto
 async function loadFont(): Promise<void> {
   try {
@@ -34,31 +28,30 @@ async function loadFont(): Promise<void> {
   }
 }
 
-window.addEventListener('load', async () => {
+// O canvas fica dentro do #game (index.html) e ocupa a janela toda
+const config: Phaser.Types.Core.GameConfig = {
+  type: Phaser.AUTO,
+  parent: 'game',
+  backgroundColor: '#14261a',
+  pixelArt: true, // pixels nítidos ao ampliar (também desliga a suavização)
+  scale: {
+    // O canvas acompanha o tamanho da janela; cada tela se reorganiza quando ele muda
+    mode: Phaser.Scale.RESIZE,
+    width: '100%',
+    height: '100%',
+  },
+  input: {
+    activePointers: 2, // analógico e toque ao mesmo tempo
+  },
+  scene: [BootScene, MainScene, ScoreBoardScene, GameScene, HudScene, PauseScene, GameOverScene, CreditsScene, SkinSelectScene, GuideScene, LateAudioScene],
+};
+
+async function startGame(): Promise<void> {
   await loadFont();
-
-  const cfg: Phaser.Types.Core.GameConfig = {
-    type: Phaser.AUTO,
-    parent: 'game',
-    scene: [BootScene, MainScene, ScoreBoardScene, GameScene, HudScene, PauseScene, GameOverScene, CreditsScene, SkinSelectScene, GuideScene, LateAudioScene],
-    backgroundColor: '#14261a',
-    scale: {
-      // O canvas acompanha o tamanho da janela; cada tela se reorganiza quando ele muda
-      mode: Phaser.Scale.RESIZE,
-      width: '100%',
-      height: '100%',
-    },
-    render: {
-      pixelArt: true,
-      antialias: false,
-    },
-    input: {
-      activePointers: 2,
-    },
-  };
-
-  const game = new Game(cfg);
+  const game = new Phaser.Game(config);
   setupNativeApp(game);
   // Só em desenvolvimento: acesso pelo console do navegador para depurar (window.game)
   if (process.env.NODE_ENV !== 'production') (window as any).game = game;
-});
+}
+
+window.addEventListener('load', () => void startGame());

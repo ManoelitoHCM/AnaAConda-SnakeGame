@@ -9,7 +9,7 @@ const PRIVACY_URL = 'https://ana-conda-o-jogo.web.app/privacidade.html';
 
 export default class CreditsScene extends Phaser.Scene {
   constructor() {
-    super({ key: 'CreditsScene' });
+    super('CreditsScene');
   }
 
   create(): void {

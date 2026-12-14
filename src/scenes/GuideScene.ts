@@ -15,7 +15,7 @@ interface GuideRow {
 /** Guia: controles do aparelho atual e o que cada fruta faz. */
 export default class GuideScene extends Phaser.Scene {
   constructor() {
-    super({ key: 'GuideScene' });
+    super('GuideScene');
   }
 
   create(): void {

@@ -7,7 +7,7 @@ export default class PauseScene extends Phaser.Scene {
   private musicController: MusicController;
 
   constructor() {
-    super({ key: 'PauseScene' });
+    super('PauseScene');
   }
 
   create(): void {

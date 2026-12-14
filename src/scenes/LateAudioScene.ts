@@ -11,7 +11,7 @@ import gameOverMusic from '../assets/soundtrack/game-over.mp3';
  */
 export default class LateAudioScene extends Phaser.Scene {
   constructor() {
-    super({ key: 'LateAudioScene' });
+    super('LateAudioScene');
   }
 
   preload(): void {

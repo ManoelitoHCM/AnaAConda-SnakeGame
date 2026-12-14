@@ -1,40 +1,21 @@
-// Assets
+// Imagens, músicas e a fonte: o webpack põe cada arquivo no build com hash no nome,
+// e o import devolve o endereço dele (ver webpack.config.js). O JSON do mapa vem do resolveJsonModule.
 declare module '*.png' {
-  const value: any;
-  export default value;
-}
-
-declare module '*.jpg' {
-  const value: any;
-  export default value;
-}
-
-declare module '*.jpeg' {
-  const value: any;
-  export default value;
-}
-
-declare module '*.svg' {
-  const value: any;
-  export default value;
-}
-
-declare module '*.json' {
-  const value: any;
-  export default value;
-}
-
-declare module '*.mp3' {
-  const value: string;
-  export default value;
+  const url: string;
+  export default url;
 }
 
 declare module '*.webp' {
-  const value: string;
-  export default value;
+  const url: string;
+  export default url;
+}
+
+declare module '*.mp3' {
+  const url: string;
+  export default url;
 }
 
 declare module '*.woff2' {
-  const value: string;
-  export default value;
+  const url: string;
+  export default url;
 }

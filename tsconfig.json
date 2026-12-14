@@ -6,10 +6,7 @@
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "noImplicitAny": true,
-    "paths": {
-      "@scenes/*": ["./src/scenes/*"]
-    }
+    "paths": { "@scenes/*": ["./src/scenes/*"] }
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules"]
+  "include": ["src"]
 }
