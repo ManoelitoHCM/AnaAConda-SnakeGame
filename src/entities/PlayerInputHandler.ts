@@ -52,8 +52,19 @@ export default class PlayerInputHandler {
       if (event.key === 'Enter') this.submit();
     });
 
+    // No app, o teclado encolhe a janela (e o canvas) até a borda dele, e com o celular deitado o
+    // campo ficaria escondido atrás do teclado. Enquanto a altura visível não alcança o campo, ele
+    // sobe para o meio dela; quando o teclado fecha, a altura volta e o campo volta para o painel.
+    const onResize = (gameSize: Phaser.Structs.Size) => {
+      input.style.top = `${Math.min(y, gameSize.height / 2)}px`;
+    };
+    scene.scale.on(Phaser.Scale.Events.RESIZE, onResize);
+
     // Sai da tela junto com a cena
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.removeInput());
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      scene.scale.off(Phaser.Scale.Events.RESIZE, onResize);
+      this.removeInput();
+    });
   }
 
   // Enter no teclado (inclusive o "Ir" do teclado do celular) ou o botão SALVAR
