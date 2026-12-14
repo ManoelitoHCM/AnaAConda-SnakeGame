@@ -38,7 +38,14 @@ keytool -genkeypair -v -keystore C:/Users/<você>/chaves/ana-conda-upload.jks -a
 
 - O `keytool` vem com o JDK (o do Android Studio fica em `C:\Program Files\Android\Android Studio\jbr\bin`).
 - Guarde o `.jks` **fora do repositório**, com cópia num lugar seguro; as senhas vão para o gerenciador de senhas.
-- Copie `android/keystore.properties.example` para `android/keystore.properties` e preencha. Esse arquivo, os `.jks` e a pasta `release/` estão no `.gitignore`.
+- Crie `android/keystore.properties` com as quatro linhas abaixo (no caminho, use barras normais `/`). Esse arquivo, os `.jks` e a pasta `release/` estão no `.gitignore`.
+
+  ```properties
+  storeFile=C:/Users/<você>/chaves/ana-conda-upload.jks
+  storePassword=senha-do-arquivo
+  keyAlias=upload
+  keyPassword=senha-da-chave
+  ```
 
 ## 4. Versão e build de release (a cada envio)
 

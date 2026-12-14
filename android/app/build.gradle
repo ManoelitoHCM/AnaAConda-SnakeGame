@@ -14,7 +14,7 @@ def (major, minor, patch) = appVersion.tokenize('.').collect { it.replaceAll(/\D
 def appVersionCode = major * 10000 + minor * 100 + patch
 
 // Chave de envio (upload key) da Play Store. Fica fora do Git: android/keystore.properties aponta
-// para o arquivo .jks e guarda as senhas. Modelo em android/keystore.properties.example.
+// para o arquivo .jks e guarda as senhas. Formato no PLAY_STORE.md.
 def keystorePropertiesFile = rootProject.file('keystore.properties')
 def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) {
