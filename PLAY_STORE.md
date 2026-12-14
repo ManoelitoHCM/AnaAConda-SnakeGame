@@ -70,7 +70,7 @@ adb install release/ana-conda-1.0.0.apk
 
 O nome do pacote, `io.github.manoelitohcm.anaconda` (`capacitor.config.ts`), **não muda mais** depois do primeiro envio.
 
-**IDs do AdMob:** ficam em `src/config/admob.json` (`appId`, `ca-app-pub-…~…`, e `interstitial`, `ca-app-pub-…/…`), lidos pelo Gradle, pelo jogo e pelo `android:release`. Não são segredo: vão dentro do app. Sem eles, o release para. O debug e o site usam os IDs de teste da Google, que só mostram anúncio de teste; nunca toque nos anúncios de verdade do próprio jogo (a Google trata como clique inválido e pode bloquear a conta).
+**IDs do AdMob:** ficam em `src/config/admob.json` (`appId`, `ca-app-pub-…~…`; `interstitial`, o bloco `fim-de-jogo`; e `rewarded`, o bloco `continuar-partida`, ainda sem uso), lidos pelo Gradle, pelo jogo e pelo `android:release`. O `public/app-ads.txt` diz ao AdMob que a conta `pub-…` pode vender anúncios no app: ele confere o arquivo no site informado na ficha da Play. Não são segredo: vão dentro do app. Sem eles, o release para. O debug e o site usam os IDs de teste da Google, que só mostram anúncio de teste; nunca toque nos anúncios de verdade do próprio jogo (a Google trata como clique inválido e pode bloquear a conta).
 
 Ícone e abertura saem de `resources/` (a maçã do `public/icon-512.png`, sobre o verde `#14261a`). Mudou o desenho: `npm run android:assets`.
 
