@@ -9,8 +9,9 @@ O jogo vira app Android pelo **Capacitor**: o mesmo build web (`dist/`) roda den
 - Foi para outro app (ou chegou uma ligação): a partida pausa e o som para na hora.
 - Analógico no canto esquerdo da tela (também no site, em tela de toque).
 - **Sem Firebase Analytics**: o app só usa o login anônimo e o placar (veja "Segurança dos dados").
+- **Anúncios do AdMob** (a partir da 1.1.0): um intersticial ao sair do fim de jogo, nunca nas 3 primeiras partidas do dia e no máximo a cada 3 partidas e 3 minutos. Onde a lei pede, a janela de consentimento da Google aparece ao abrir, e os Créditos ganham "Privacidade dos anúncios". O site não tem anúncios.
 
-Esse código fica em `src/native/app.ts`, `src/ui/back.ts`, `src/ui/Joystick.ts` e `android/app/src/main/java/.../MainActivity.java`.
+Esse código fica em `src/native/app.ts`, `src/ui/back.ts`, `src/ui/Joystick.ts`, `src/services/AdService.ts` e `android/app/src/main/java/.../MainActivity.java`.
 
 ## 1. Rodar no celular ou no emulador
 
@@ -56,7 +57,7 @@ npm version patch            # 1.0.0 → 1.0.1 (minor: 1.1.0; major: 2.0.0)
 npm run android:release
 ```
 
-O `android:release` confere a chave, a configuração do Firebase, o manifesto sem HTTP e a versão; faz o build, o `cap sync` e o `gradlew bundleRelease assembleRelease`; e deixa em `release/`:
+O `android:release` confere a chave, a configuração do Firebase, os IDs do AdMob, o manifesto sem HTTP e a versão; faz o build, o `cap sync` e o `gradlew bundleRelease assembleRelease`; e deixa em `release/`:
 - `ana-conda-<versão>.aab`, que vai para a Play Store;
 - `ana-conda-<versão>.apk`, assinado, para instalar direto no celular.
 
@@ -68,6 +69,8 @@ adb install release/ana-conda-1.0.0.apk
 ```
 
 O nome do pacote, `io.github.manoelitohcm.anaconda` (`capacitor.config.ts`), **não muda mais** depois do primeiro envio.
+
+**IDs do AdMob:** ficam em `src/config/admob.json` (`appId`, `ca-app-pub-…~…`, e `interstitial`, `ca-app-pub-…/…`), lidos pelo Gradle, pelo jogo e pelo `android:release`. Não são segredo: vão dentro do app. Sem eles, o release para. O debug e o site usam os IDs de teste da Google, que só mostram anúncio de teste; nunca toque nos anúncios de verdade do próprio jogo (a Google trata como clique inválido e pode bloquear a conta).
 
 Ícone e abertura saem de `resources/` (a maçã do `public/icon-512.png`, sobre o verde `#14261a`). Mudou o desenho: `npm run android:assets`.
 
@@ -104,11 +107,12 @@ No Play Console: **Criar app** → nome "Ana Conda: Jogo da Cobrinha", portuguê
 ## 7. Conteúdo do app (uma vez)
 
 - **Acesso ao app:** tudo funciona sem login.
-- **Anúncios:** não (por enquanto; com AdMob, mude esta resposta, a "Segurança dos dados" e acrescente a permissão `AD_ID`).
+- **Anúncios:** **sim** a partir da versão com o AdMob (1.1.0); até ela, não. Mude junto com o envio dessa versão, com o **ID de publicidade** ("sim", para publicidade; a permissão `AD_ID` vem pelo SDK do AdMob) e a "Segurança dos dados" abaixo.
 - **Classificação de conteúdo:** questionário de jogo, sem violência. O placar mostra apelidos digitados por outros jogadores: responda que há conteúdo de usuários visível a outros (só o apelido, até 20 letras, números ou hífen; sem chat).
 - **Público-alvo:** 13 anos ou mais; o jogo não é feito para crianças (sair da categoria infantil evita as regras da política Famílias).
 - **Segurança dos dados:**
-  - Coletados, e só quando a pessoa **salva um recorde** (portanto opcionais): o id anônimo do login do Firebase (IDs do usuário) e o apelido com a pontuação (conteúdo gerado pelo usuário). Finalidade: funcionamento do app (o placar). Nada é compartilhado com terceiros: o Firebase guarda os dados por conta do jogo, e o apelido aparecer no placar é o que a pessoa escolheu ao salvar.
+  - Coletados, e só quando a pessoa **salva um recorde** (portanto opcionais, não efêmeros): o apelido (**Informações pessoais › Nome**: a Google põe apelido em Nome), o id anônimo do login do Firebase (**Informações pessoais › IDs do usuário**) e a pontuação (**Atividade no app › Outras ações**, jogabilidade). Finalidade: funcionalidade do app (o placar). Nada é compartilhado: o Firebase guarda os dados por conta do jogo, e o apelido aparecer no placar é o que a pessoa escolheu ao salvar.
+  - **Com o AdMob (1.1.0):** o SDK coleta sozinho, de todos, e compartilha com o Google para publicidade: o endereço IP (**Local aproximado**), o ID de publicidade e o do conjunto de apps (**IDs do dispositivo ou outros**), as interações com os anúncios (**Atividade no app › Interações com o app**) e dados de diagnóstico (**Informações e desempenho do app › Diagnóstico**). Finalidades: publicidade, análise e prevenção de fraudes. Confira a lista na página de divulgação de dados do SDK dos anúncios do Google antes de enviar.
   - O progresso (cobras liberadas, recorde local) fica só no aparelho.
   - Criptografia em trânsito: sim (HTTPS).
   - Exclusão: a pedido, pelo e-mail de contato; explique na política de privacidade.

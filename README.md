@@ -41,3 +41,7 @@ O jogo também é empacotado como app Android com o **Capacitor** (pasta `androi
 **Ferramentas**: Phaser, TypeScript, Tiled  
 **Inspiração**: Jogo da cobrinha clássico dos celulares Nokia  
 **Ponto de partida**: o projeto nasceu do esqueleto Phaser + TypeScript de Níckolas Da Silva ([nawarian](https://github.com/nawarian)), sob a GPL-3.0; o código que veio dele foi reescrito em dezembro de 2026
+
+## Licença
+
+GPL-3.0 (`LICENSE.md`), com uma permissão adicional (`LICENSE-EXCEPTION.md`) para o app Android usar as bibliotecas fechadas do Google: os anúncios do AdMob, a janela de consentimento e as compras pela Play.
