@@ -14,7 +14,7 @@ export default class GameOverScene extends Phaser.Scene {
   private finalScore: number;
 
   constructor() {
-    super({ key: 'GameOverScene' });
+    super('GameOverScene');
     this.scoreService = new ScoreService();
   }
 

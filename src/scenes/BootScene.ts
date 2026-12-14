@@ -18,7 +18,7 @@ export default class BootScene extends Phaser.Scene {
   private waitingPlay = false;
 
   constructor() {
-    super({ key: 'BootScene' });
+    super('BootScene');
   }
 
   // Carrega o que o menu e o começo da partida usam. As músicas da cobra veloz e do fim de jogo

@@ -23,7 +23,7 @@ export default class SkinSelectScene extends Phaser.Scene {
   private confirmText: Phaser.GameObjects.Text;
 
   constructor() {
-    super({ key: 'SkinSelectScene' });
+    super('SkinSelectScene');
   }
 
   create(): void {

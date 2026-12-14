@@ -9,7 +9,7 @@ export default class HudScene extends Phaser.Scene {
   private effectIcons: { icon: Phaser.GameObjects.Image; time: Phaser.GameObjects.Text }[] = [];
 
   constructor() {
-    super({ key: 'HudScene' });
+    super('HudScene');
   }
 
   create(): void {

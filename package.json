@@ -2,25 +2,24 @@
   "name": "ana-conda-the-game",
   "version": "1.0.0",
   "description": "A simple snake game with TypeScript and Phaser.",
-  "main": "src/game.ts",
   "license": "GPL-3.0",
   "keywords": [
+    "jogo-da-cobrinha",
+    "snake",
     "phaser",
     "typescript",
-    "game",
-    "html5",
-    "webgl"
+    "capacitor"
   ],
   "scripts": {
-    "build": "webpack --mode production --config webpack.config.js",
-    "dev": "webpack --mode development && webpack serve --mode development",
+    "build": "webpack --mode production",
+    "dev": "webpack serve --mode development",
     "format": "prettier --write --config .prettierrc *.js src/**/*.ts src/*.ts",
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
     "android:assets": "npx --yes @capacitor/assets@4 generate --android --assetPath resources --iconBackgroundColor \"#14261a\" --iconBackgroundColorDark \"#14261a\" --splashBackgroundColor \"#14261a\" --splashBackgroundColorDark \"#14261a\"",
     "android:release": "node scripts/android-release.mjs"
   },
-  "author": "Níckolas Da Silva <nickolas@phpsp.org.br>",
+  "author": "Manoelito Holanda <mhcm.dev@gmail.com>",
   "engines": {
     "node": ">=24"
   },
@@ -34,7 +33,6 @@
   "devDependencies": {
     "@capacitor/cli": "^9.1.1",
     "copy-webpack-plugin": "^13.0.1",
-    "file-loader": "^6.2.0",
     "html-webpack-plugin": "^5.5.0",
     "prettier": "^2.8.4",
     "ts-loader": "^9.4.2",
