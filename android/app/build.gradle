@@ -13,6 +13,11 @@ def appVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../packag
 def (major, minor, patch) = appVersion.tokenize('.').collect { it.replaceAll(/\D.*/, '') as int }
 def appVersionCode = major * 10000 + minor * 100 + patch
 
+// AdMob: IDs do jogo em src/config/admob.json (os mesmos que o jogo e o script de release leem).
+// Sem eles, o release para; o debug mostra só anúncios de teste.
+def admob = new groovy.json.JsonSlurper().parse(rootProject.file('../src/config/admob.json'))
+def admobTestAppId = 'ca-app-pub-3940256099942544~3347511713'
+
 // Chave de envio (upload key) da Play Store. Fica fora do Git: android/keystore.properties aponta
 // para o arquivo .jks e guarda as senhas. Formato no PLAY_STORE.md.
 def keystorePropertiesFile = rootProject.file('keystore.properties')
@@ -26,6 +31,8 @@ android {
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "io.github.manoelitohcm.anaconda"
+        // AdMob: o debug usa o ID de app de teste da Google; o release, o do jogo (src/config/admob.json)
+        manifestPlaceholders["admobAppId"] = admobTestAppId
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode appVersionCode
         versionName appVersion
@@ -49,6 +56,7 @@ android {
     buildTypes {
         release {
             signingConfig signingConfigs.release
+            manifestPlaceholders["admobAppId"] = admob.appId
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -73,6 +81,9 @@ gradle.taskGraph.whenReady { graph ->
     def wantsRelease = graph.allTasks.any { it.name.toLowerCase().contains('release') && it.project == project }
     if (wantsRelease && !keystorePropertiesFile.exists()) {
         throw new GradleException('Falta android/keystore.properties com a chave de envio. Veja PLAY_STORE.md.')
+    }
+    if (wantsRelease && !(admob.appId ==~ /ca-app-pub-\d+~\d+/)) {
+        throw new GradleException('Falta o ID do app do AdMob em src/config/admob.json. Veja PLAY_STORE.md.')
     }
 }
 

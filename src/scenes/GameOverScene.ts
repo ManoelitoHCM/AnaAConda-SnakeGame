@@ -6,6 +6,7 @@ import Menu from '../ui/Menu';
 import { addBackground, addPanel, addText, COLORS, isTouch, makeClickable, uiScale } from '../ui/theme';
 import { recordScore } from '../services/ProgressService';
 import { onBack } from '../ui/back';
+import { showInterstitialIfDue } from '../services/AdService';
 
 
 export default class GameOverScene extends Phaser.Scene {
@@ -64,8 +65,13 @@ export default class GameOverScene extends Phaser.Scene {
     // Tocar/clicar no texto também salva
     makeClickable(status, () => inputHandler.submit());
 
-    const goTo = (key: string) => {
+    // Ao sair do fim de jogo, o app pode mostrar um anúncio (AdService); o jogo segue quando ele fecha
+    let leaving = false;
+    const goTo = async (key: string) => {
+      if (leaving) return;
+      leaving = true;
       this.musicController.stopMusic();
+      await showInterstitialIfDue();
       this.scene.start(key);
     };
     // Botões sempre clicáveis; pelo teclado funcionam quando o campo de nome não está em foco

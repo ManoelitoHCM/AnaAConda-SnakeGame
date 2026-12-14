@@ -9,6 +9,7 @@ import { isPortraitTouch } from '../ui/theme';
 import { getSelectedSkin } from '../services/ProgressService';
 import { skinTextureKey } from '../game/skins';
 import { onBack } from '../ui/back';
+import { recordGameOver } from '../services/AdService';
 
 
 export default class GameScene extends Phaser.Scene {
@@ -145,6 +146,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   private gameOver(): void {
+    recordGameOver(); // conta a partida para a regra dos anúncios
     this.musicController.stopMusic();
     this.input.keyboard.removeAllListeners();
     this.scene.start('GameOverScene', { score: Math.floor(this.score) });
