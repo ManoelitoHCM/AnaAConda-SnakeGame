@@ -24,7 +24,7 @@ export default class GameScene extends Phaser.Scene {
   private isHighSpeedMusicPlaying: boolean = false;
 
   constructor() {
-    super({ key: 'GameScene' });
+    super('GameScene');
   }
 
   create(): void {

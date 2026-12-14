@@ -7,7 +7,7 @@ export default class ScoreBoardScene extends Phaser.Scene {
   private scoreService: ScoreService;
 
   constructor() {
-    super({ key: 'ScoreBoardScene' });
+    super('ScoreBoardScene');
     this.scoreService = new ScoreService();
   }
 

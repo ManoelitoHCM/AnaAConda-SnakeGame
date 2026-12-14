@@ -8,7 +8,7 @@ export default class MainScene extends Phaser.Scene {
   private static musicController: MusicController | null = null;
 
   constructor() {
-    super({ key: 'MainScene' });
+    super('MainScene');
   }
 
   create(): void {
