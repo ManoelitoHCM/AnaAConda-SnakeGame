@@ -15,6 +15,7 @@ import ScoreBoardScene from '@scenes/ScoreBoardScene';
 import LateAudioScene from '@scenes/LateAudioScene';
 import { isNativeApp, setupNativeApp } from './native/app';
 import { startAds } from './services/AdService';
+import { listenMusicKey } from './ui/musicToggle';
 
 // No app Android a capa não aparece nem por um instante (o CSS do index.html esconde com esta classe)
 if (isNativeApp) document.documentElement.classList.add('native-app');
@@ -52,6 +53,7 @@ async function startGame(): Promise<void> {
   await loadFont();
   const game = new Phaser.Game(config);
   setupNativeApp(game);
+  listenMusicKey(game);
   void startAds(); // só no app Android; não segura o jogo
   // Só em desenvolvimento: acesso pelo console do navegador para depurar (window.game)
   if (process.env.NODE_ENV !== 'production') (window as any).game = game;

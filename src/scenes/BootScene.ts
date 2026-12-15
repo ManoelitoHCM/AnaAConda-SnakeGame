@@ -1,6 +1,7 @@
 import 'phaser';
 import { addBackground, addText, COLORS, uiScale, relayoutOnResize } from '../ui/theme';
 import { waitForPlay } from '../ui/cover';
+import { applySavedMusic } from '../ui/musicToggle';
 
 import bgDay from '../assets/ui/bg-day.webp';
 import bgDusk from '../assets/ui/bg-dusk.webp';
@@ -51,6 +52,7 @@ export default class BootScene extends Phaser.Scene {
 
   create(): void {
     const { width, height } = this.scale;
+    applySavedMusic(this.game); // começa mudo se o jogador desligou a música da outra vez
     addBackground(this, 'bg-day');
     addText(this, width / 2, height * 0.2, 'ANA CONDA', 64, COLORS.sun);
     addText(this, width / 2, height * 0.2 + 70 * uiScale(this), 'O JOGO', 24);

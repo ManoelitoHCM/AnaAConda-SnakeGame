@@ -32,8 +32,8 @@ export default class GuideScene extends Phaser.Scene {
     // Controles: mostra os do aparelho em uso.
     // (Sem acentos nos textos: na fonte pixel as maiúsculas acentuadas ficam estranhas)
     const controls = isTouch()
-      ? ['MOVER: ANALOGICO NA ESQUERDA OU DESLIZE', 'PAUSAR: BOTAO II NO CANTO']
-      : ['MOVER: SETAS OU W A S D', 'PAUSAR: ESC'];
+      ? ['MOVER: ANALOGICO NA ESQUERDA OU DESLIZE', 'PAUSE E MUSICA: BOTOES NO CANTO']
+      : ['MOVER: SETAS OU W A S D', 'PAUSAR: ESC   MUSICA: M'];
     controls.forEach((line, i) => addText(this, cx, cy - 200 * s + i * 34 * s, line, 12, COLORS.cream, COLORS.wood));
 
     addText(this, cx, cy - 115 * s, 'FRUTAS (APARECEM CONFORME VOCE PONTUA)', 12, COLORS.sun, COLORS.wood);

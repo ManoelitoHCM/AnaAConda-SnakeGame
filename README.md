@@ -23,8 +23,8 @@ Neste jogo, você controla **Ana**, a cobra, e precisa coletar maçãs mágicas 
 ## Como Jogar
 
 1. **Movimentação**: Use as teclas de seta ou `WASD` para mover a cobra. No celular, use o analógico no canto esquerdo da tela ou deslize o dedo.
-2. **Pause**: Pressione **ESC** (no celular, o botão **II** ou o voltar do Android) para pausar ou retomar o jogo.
-3. **Música**: Use **M** para pausar/retomar a música e **N** para silenciá-la.
+2. **Pause**: Pressione **ESC** (no celular, o botão **PAUSE** ou o voltar do Android) para pausar ou retomar o jogo.
+3. **Música**: Use o botão **MUSICA** no canto (menu e partida) ou a tecla **M** para ligar/desligar. A escolha fica salva no aparelho.
 4. **Objetivo**: Colete o máximo de maçãs possível e alcance a maior pontuação.
 
 ## Pré-requisitos
