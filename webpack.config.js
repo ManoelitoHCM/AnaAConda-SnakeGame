@@ -1,6 +1,5 @@
 // Build do jogo: o TypeScript vira um bundle só; imagens, músicas e a fonte viram arquivos com hash no nome
 const path = require('node:path');
-const { EnvironmentPlugin } = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
 const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
@@ -32,8 +31,6 @@ module.exports = {
     new HtmlWebpackPlugin({ template: fromRoot('index.html'), inject: 'body' }),
     // Arquivos servidos com o nome fixo, sem passar pelo bundle: ícones, imagem de prévia, robots, sitemap, manifesto
     new CopyPlugin({ patterns: [{ from: 'public', to: '.' }] }),
-    // Anúncios: só o npm run android:release usa os IDs do jogo (ADS_ENV=release); o resto, os de teste
-    new EnvironmentPlugin({ ADS_ENV: 'test' }),
   ],
   // Jogo com músicas e telas cheias: o limite padrão de 244 KB não faz sentido aqui
   performance: {
