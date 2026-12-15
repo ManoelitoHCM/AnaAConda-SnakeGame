@@ -9,7 +9,7 @@ O jogo vira app Android pelo **Capacitor**: o mesmo build web (`dist/`) roda den
 - Foi para outro app (ou chegou uma ligação): a partida pausa e o som para na hora.
 - Analógico no canto esquerdo da tela (também no site, em tela de toque).
 - **Sem Firebase Analytics**: o app só usa o login anônimo e o placar (veja "Segurança dos dados").
-- **Anúncios do AdMob** (a partir da 1.1.0): um intersticial ao sair do fim de jogo, nunca nas 3 primeiras partidas do dia e no máximo a cada 3 partidas e 3 minutos. Onde a lei pede, a janela de consentimento da Google aparece ao abrir, e os Créditos ganham "Privacidade dos anúncios". O site não tem anúncios.
+- **Sem anúncios desde a 1.2.1.** A 1.1.0 e a 1.2.0 tinham um intersticial do AdMob ao sair do fim de jogo, mas o build de release fechava ao abrir: o SDK traz o WorkManager, e o R8 tirava o construtor do banco dele ("Failed to create an instance of androidx.work.impl.WorkDatabase"). Para voltar com os anúncios, desfaça o commit "fix: tira o AdMob do app, que fechava ao abrir" (`git revert`) e ponha em `android/app/proguard-rules.pro` a regra `-keep class * extends androidx.room.RoomDatabase { <init>(); }`; teste o APK de release no emulador antes de enviar.
 
 Esse código fica em `src/native/app.ts`, `src/ui/back.ts`, `src/ui/Joystick.ts`, `src/services/AdService.ts` e `android/app/src/main/java/.../MainActivity.java`.
 
@@ -57,7 +57,7 @@ npm version patch            # 1.0.0 → 1.0.1 (minor: 1.1.0; major: 2.0.0)
 npm run android:release
 ```
 
-O `android:release` confere a chave, a configuração do Firebase, os IDs do AdMob, o manifesto sem HTTP e a versão; faz o build, o `cap sync` e o `gradlew bundleRelease assembleRelease`; e deixa em `release/`:
+O `android:release` confere a chave, a configuração do Firebase, o manifesto sem HTTP e a versão; faz o build, o `cap sync` e o `gradlew bundleRelease assembleRelease`; e deixa em `release/`:
 - `ana-conda-<versão>.aab`, que vai para a Play Store;
 - `ana-conda-<versão>.apk`, assinado, para instalar direto no celular.
 
@@ -70,7 +70,7 @@ adb install release/ana-conda-1.0.0.apk
 
 O nome do pacote, `io.github.manoelitohcm.anaconda` (`capacitor.config.ts`), **não muda mais** depois do primeiro envio.
 
-**IDs do AdMob:** ficam em `src/config/admob.json` (`appId`, `ca-app-pub-…~…`; `interstitial`, o bloco `fim-de-jogo`; e `rewarded`, o bloco `continuar-partida`, ainda sem uso), lidos pelo Gradle, pelo jogo e pelo `android:release`. O `public/app-ads.txt` diz ao AdMob que a conta `pub-…` pode vender anúncios no app: ele confere o arquivo no site informado na ficha da Play. Não são segredo: vão dentro do app. Sem eles, o release para. O debug e o site usam os IDs de teste da Google, que só mostram anúncio de teste; nunca toque nos anúncios de verdade do próprio jogo (a Google trata como clique inválido e pode bloquear a conta).
+**AdMob (fora do app desde a 1.2.1):** os IDs do jogo ficaram no histórico do Git (`src/config/admob.json`, apagado no mesmo commit). O `public/app-ads.txt` continua no site, porque o AdMob confere a conta por ele. Nunca toque nos anúncios de verdade do próprio jogo: a Google trata como clique inválido e pode bloquear a conta.
 
 Ícone e abertura saem de `resources/` (a maçã do `public/icon-512.png`, sobre o verde `#14261a`). Mudou o desenho: `npm run android:assets`.
 
@@ -107,12 +107,12 @@ No Play Console: **Criar app** → nome "Ana Conda: Jogo da Cobrinha", portuguê
 ## 7. Conteúdo do app (uma vez)
 
 - **Acesso ao app:** tudo funciona sem login.
-- **Anúncios:** **sim** a partir da versão com o AdMob (1.1.0); até ela, não. Mude junto com o envio dessa versão, com o **ID de publicidade** ("sim", para publicidade; a permissão `AD_ID` vem pelo SDK do AdMob) e a "Segurança dos dados" abaixo.
+- **Anúncios:** **não** desde a 1.2.1, que tirou o AdMob (a 1.1.0 e a 1.2.0 tinham). Ao enviar a 1.2.1, marque "não" em Anúncios e no **ID de publicidade** (a permissão `AD_ID` saiu com o SDK) e tire da "Segurança dos dados" o que só o AdMob coletava (abaixo).
 - **Classificação de conteúdo:** questionário de jogo, sem violência. O placar mostra apelidos digitados por outros jogadores: responda que há conteúdo de usuários visível a outros (só o apelido, até 20 letras, números ou hífen; sem chat).
 - **Público-alvo:** 13 anos ou mais; o jogo não é feito para crianças (sair da categoria infantil evita as regras da política Famílias).
 - **Segurança dos dados:**
   - Coletados, e só quando a pessoa **salva um recorde** (portanto opcionais, não efêmeros): o apelido (**Informações pessoais › Nome**: a Google põe apelido em Nome), o id anônimo do login do Firebase (**Informações pessoais › IDs do usuário**) e a pontuação (**Atividade no app › Outras ações**, jogabilidade). Finalidade: funcionalidade do app (o placar). Nada é compartilhado: o Firebase guarda os dados por conta do jogo, e o apelido aparecer no placar é o que a pessoa escolheu ao salvar.
-  - **Com o AdMob (1.1.0):** o SDK coleta sozinho, de todos, e compartilha com o Google para publicidade: o endereço IP (**Local aproximado**), o ID de publicidade e o do conjunto de apps (**IDs do dispositivo ou outros**), as interações com os anúncios (**Atividade no app › Interações com o app**) e dados de diagnóstico (**Informações e desempenho do app › Diagnóstico**). Finalidades: publicidade, análise e prevenção de fraudes. Confira a lista na página de divulgação de dados do SDK dos anúncios do Google antes de enviar.
+  - **Só com o AdMob (1.1.0 e 1.2.0; não vale para a 1.2.1):** o SDK coleta sozinho, de todos, e compartilha com o Google para publicidade: o endereço IP (**Local aproximado**), o ID de publicidade e o do conjunto de apps (**IDs do dispositivo ou outros**), as interações com os anúncios (**Atividade no app › Interações com o app**) e dados de diagnóstico (**Informações e desempenho do app › Diagnóstico**). Finalidades: publicidade, análise e prevenção de fraudes. Confira a lista na página de divulgação de dados do SDK dos anúncios do Google antes de enviar.
   - O progresso (cobras liberadas, recorde local) fica só no aparelho.
   - Criptografia em trânsito: sim (HTTPS).
   - Exclusão: a pedido, pelo e-mail de contato; explique na política de privacidade.

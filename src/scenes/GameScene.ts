@@ -9,7 +9,6 @@ import { isPortraitTouch, isTouch } from '../ui/theme';
 import { getSelectedMode, getSelectedSkin } from '../services/ProgressService';
 import { skinTextureKey } from '../game/skins';
 import { onBack } from '../ui/back';
-import { recordGameOver } from '../services/AdService';
 
 // Velocidade da cobra em casas por milissegundo: 0,01 é um passo a cada 100 ms.
 // Sobe um pouco a cada maçã, em linha reta, até chegar a MAX_SPEED na maçã número APPLES_TO_MAX_SPEED.
@@ -157,7 +156,6 @@ export default class GameScene extends Phaser.Scene {
   }
 
   private gameOver(): void {
-    recordGameOver(); // conta a partida para a regra dos anúncios
     this.musicController.stopMusic();
     this.input.keyboard.removeAllListeners();
     this.scene.start('GameOverScene', { score: Math.floor(this.score) });
