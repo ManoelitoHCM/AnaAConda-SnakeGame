@@ -2,7 +2,6 @@ import 'phaser';
 import { addBackground, addPanel, addText, COLORS, fontSize, isTouch, makeClickable, relayoutOnResize, uiScale } from '../ui/theme';
 import { onBack } from '../ui/back';
 import { isNativeApp } from '../native/app';
-import { needsAdPrivacyOptions, showAdPrivacyOptions } from '../services/AdService';
 
 // No app, a política abre no navegador do celular: o Capacitor manda para fora todo endereço que não é
 // do próprio app, e o jogo continua aberto por trás. No site, é a página public/privacidade.html.
@@ -38,16 +37,10 @@ export default class CreditsScene extends Phaser.Scene {
     const title = addText(this, cx, top, 'CREDITOS', 32, COLORS.sun, COLORS.wood).setOrigin(0.5, 0);
 
     // A Play exige o link da política dentro do app, e no app não há a capa com o rodapé.
-    // Onde a lei pede (Europa, alguns estados dos EUA), o app também oferece rever o consentimento dos anúncios.
     const links = [addText(this, cx, bottom, 'Política de privacidade', 16, COLORS.sun, COLORS.wood).setOrigin(0.5, 1)];
     makeClickable(links[0], () => {
       window.location.href = isNativeApp ? PRIVACY_URL : '/privacidade.html';
     });
-    if (needsAdPrivacyOptions()) {
-      const ads = addText(this, cx, bottom, 'Privacidade dos anúncios', 16, COLORS.sun, COLORS.wood).setOrigin(0.5, 1);
-      makeClickable(ads, showAdPrivacyOptions);
-      links.push(ads);
-    }
     // Lado a lado se couberem; senão, um embaixo do outro
     const linksTop = this.placeLinks(links, cx, bottom, innerW, gap);
 
