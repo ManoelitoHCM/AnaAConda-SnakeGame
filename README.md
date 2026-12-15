@@ -13,7 +13,8 @@ Neste jogo, você controla **Ana**, a cobra, e precisa coletar maçãs mágicas 
 ## Funcionalidades
 
 - **Mecânicas clássicas de Snake**: Mova a cobra usando as teclas direcionais para coletar maçãs e crescer.
-- **Aceleração progressiva**: A velocidade da cobra aumenta a cada 5 maçãs, até um limite.
+- **Aceleração progressiva**: A velocidade da cobra aumenta um pouco a cada maçã e chega ao máximo com 100 maçãs.
+- **Modos de jogo**: Clássico (bateu na cerca, acabou), Sem cerca (sai de um lado e volta pelo outro) e Portais (entra num portal e sai no da mesma cor). O modo é escolhido depois de "Iniciar jogo".
 - **Música de fundo**: Uma trilha sonora acompanha a jogabilidade, com controles para pausar e desativar.
 - **Pausa e retomar**: Pause o jogo pressionando **ESC** e retome pressionando novamente.
 - **Tela de Game Over e Scoreboard**: Após uma colisão, a tela de "Game Over" é exibida, com a possibilidade de reiniciar o jogo. O placar permite a visualização dos melhores resultados.

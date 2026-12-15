@@ -23,10 +23,19 @@ export default class Menu {
   private selected = 0;
   private keyboardEnabled = true;
   private done = false; // evita disparar duas ações (ex.: Enter + clique)
+  private onSelect?: (index: number) => void;
 
-  constructor(scene: Phaser.Scene, items: MenuItem[], x: number, y: number) {
+  /** options.selected: botão já marcado ao abrir; options.onSelect: avisa quando o botão marcado muda. */
+  constructor(
+    scene: Phaser.Scene,
+    items: MenuItem[],
+    x: number,
+    y: number,
+    options: { selected?: number; onSelect?: (index: number) => void } = {},
+  ) {
     this.scene = scene;
     this.items = items;
+    this.onSelect = options.onSelect;
 
     const s = uiScale(scene);
     const height = Math.round(64 * s);
@@ -53,7 +62,7 @@ export default class Menu {
       this.buttons.push({ normal, hover, text });
     });
 
-    this.select(0);
+    this.select(options.selected ?? 0);
 
     // Listener nativo: a fila de teclado do Phaser pode entregar o mesmo evento duas vezes na troca de cena
     const onKey = (event: KeyboardEvent) => this.handleKey(event);
@@ -94,5 +103,6 @@ export default class Menu {
       b.normal.setAlpha(active ? 0.001 : 1); // continua clicável
       b.text.setColor(active ? COLORS.woodDark : COLORS.cream);
     });
+    this.onSelect?.(index);
   }
 }

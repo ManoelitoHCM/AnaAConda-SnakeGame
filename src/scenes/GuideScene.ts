@@ -44,7 +44,7 @@ export default class GuideScene extends Phaser.Scene {
         texture: 'fruits',
         frame: p.frame,
         name: p.trap ? `${p.name} (ARMADILHA)` : p.name,
-        description: `${p.description}\nA PARTIR DE ${p.unlockAt} PONTOS`,
+        description: `${p.description}\n${p.unlockAt > 0 ? `A PARTIR DE ${p.unlockAt} PONTOS` : 'DESDE O INICIO'}`,
         trap: p.trap,
       })),
     ];

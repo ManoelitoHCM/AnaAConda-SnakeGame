@@ -1,8 +1,10 @@
 import { SKINS, Skin } from '../game/skins';
+import { GAME_MODES, GameMode } from '../game/modes';
 
 // Progresso local do jogador (recorde e cobra escolhida), salvo no navegador
 const BEST_KEY = 'anaconda.best';
 const SKIN_KEY = 'anaconda.skin';
+const MODE_KEY = 'anaconda.mode';
 
 function read(key: string): string | null {
   try {
@@ -35,6 +37,15 @@ export function getSelectedSkin(): Skin {
 
 export function selectSkin(skin: Skin): void {
   if (isUnlocked(skin)) write(SKIN_KEY, skin.id);
+}
+
+// Último modo escolhido (vale para "jogar de novo" e já vem marcado na tela de modos)
+export function getSelectedMode(): GameMode {
+  return GAME_MODES.find((m) => m.id === read(MODE_KEY)) ?? GAME_MODES[0];
+}
+
+export function selectMode(mode: GameMode): void {
+  write(MODE_KEY, mode.id);
 }
 
 /** Registra a pontuação da partida e devolve as cobras liberadas agora. */

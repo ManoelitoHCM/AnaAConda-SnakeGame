@@ -10,6 +10,7 @@ import SkinSelectScene from '@scenes/SkinSelectScene';
 import GuideScene from '@scenes/GuideScene';
 import GameOverScene from '@scenes/GameOverScene';
 import CreditsScene from '@scenes/CreditScene';
+import ModeSelectScene from '@scenes/ModeSelectScene';
 import ScoreBoardScene from '@scenes/ScoreBoardScene';
 import LateAudioScene from '@scenes/LateAudioScene';
 import { isNativeApp, setupNativeApp } from './native/app';
@@ -44,7 +45,7 @@ const config: Phaser.Types.Core.GameConfig = {
   input: {
     activePointers: 2, // analógico e toque ao mesmo tempo
   },
-  scene: [BootScene, MainScene, ScoreBoardScene, GameScene, HudScene, PauseScene, GameOverScene, CreditsScene, SkinSelectScene, GuideScene, LateAudioScene],
+  scene: [BootScene, MainScene, ScoreBoardScene, GameScene, HudScene, PauseScene, GameOverScene, CreditsScene, SkinSelectScene, ModeSelectScene, GuideScene, LateAudioScene],
 };
 
 async function startGame(): Promise<void> {
