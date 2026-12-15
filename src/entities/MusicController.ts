@@ -3,7 +3,6 @@ import 'phaser';
 export default class MusicController {
   private scene: Phaser.Scene;
   private currentMusic: Phaser.Sound.BaseSound | null = null;
-  private isMuted: boolean = false;
 
   constructor(scene: Phaser.Scene, musicKey: string, volume: number = 0.5) {
     this.scene = scene;
@@ -39,11 +38,6 @@ export default class MusicController {
     if (this.currentMusic?.isPlaying || this.currentMusic?.isPaused) {
       this.currentMusic?.stop();
     }
-  }
-
-  public toggleMute(): void {
-    this.isMuted = !this.isMuted;
-    this.scene.sound.mute = this.isMuted;
   }
 
   public isPlaying(): boolean {

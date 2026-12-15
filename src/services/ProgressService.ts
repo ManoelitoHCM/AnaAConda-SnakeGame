@@ -5,6 +5,7 @@ import { GAME_MODES, GameMode } from '../game/modes';
 const BEST_KEY = 'anaconda.best';
 const SKIN_KEY = 'anaconda.skin';
 const MODE_KEY = 'anaconda.mode';
+const MUSIC_KEY = 'anaconda.music';
 
 function read(key: string): string | null {
   try {
@@ -46,6 +47,15 @@ export function getSelectedMode(): GameMode {
 
 export function selectMode(mode: GameMode): void {
   write(MODE_KEY, mode.id);
+}
+
+// Música ligada, a menos que o jogador tenha desligado
+export function isMusicOn(): boolean {
+  return read(MUSIC_KEY) !== 'off';
+}
+
+export function setMusicOn(on: boolean): void {
+  write(MUSIC_KEY, on ? 'on' : 'off');
 }
 
 /** Registra a pontuação da partida e devolve as cobras liberadas agora. */

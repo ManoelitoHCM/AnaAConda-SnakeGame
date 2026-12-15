@@ -2,6 +2,7 @@ import 'phaser';
 import MusicController from '../entities/MusicController';
 import Menu from '../ui/Menu';
 import { addBackground, addText, COLORS, uiScale, relayoutOnResize } from '../ui/theme';
+import { addMusicToggle } from '../ui/musicToggle';
 
 
 export default class MainScene extends Phaser.Scene {
@@ -21,6 +22,8 @@ export default class MainScene extends Phaser.Scene {
     addBackground(this, 'bg-day');
     addText(this, width / 2, height * 0.17, 'ANA CONDA', 64, COLORS.sun);
     addText(this, width / 2, height * 0.17 + 70 * uiScale(this), 'O JOGO', 24);
+    const margin = Math.round(16 * uiScale(this));
+    addMusicToggle(this, width - margin, margin).setOrigin(1, 0).setPadding(12, 8, 4, 8);
 
     // Verificar se a música já está tocando para evitar duplicatas
     if (!MainScene.musicController) {
