@@ -1,6 +1,6 @@
 {
   "name": "ana-conda-the-game",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "A simple snake game with TypeScript and Phaser.",
   "license": "GPL-3.0",
   "keywords": [
