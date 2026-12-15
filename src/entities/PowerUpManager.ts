@@ -4,7 +4,8 @@ import GameMap, { TILE } from './MapController';
 import AppleController from './AppleController';
 import MovementController from './MovementController';
 import {
-  EffectId, LIFETIME_MS, POWER_UPS, PowerUp, SCORE_MULTIPLIER, SHRINK_AMOUNT, SPAWN_MAX_MS, SPAWN_MIN_MS, SPEED,
+  EARLY_SCORE, EARLY_SPAWN_MAX_MS, EARLY_SPAWN_MIN_MS, EffectId, LIFETIME_MS, POWER_UPS, PowerUp, SCORE_MULTIPLIER,
+  SHRINK_AMOUNT, SPAWN_MAX_MS, SPAWN_MIN_MS, SPEED,
 } from '../game/powerUps';
 import { addText } from '../ui/theme';
 
@@ -52,7 +53,11 @@ export default class PowerUpManager {
   // ---------- frutas no mapa ----------
 
   private scheduleNext(): void {
-    this.scene.time.delayedCall(Phaser.Math.Between(SPAWN_MIN_MS, SPAWN_MAX_MS), () => {
+    const early = this.getScore() < EARLY_SCORE;
+    const delay = early
+      ? Phaser.Math.Between(EARLY_SPAWN_MIN_MS, EARLY_SPAWN_MAX_MS)
+      : Phaser.Math.Between(SPAWN_MIN_MS, SPAWN_MAX_MS);
+    this.scene.time.delayedCall(delay, () => {
       this.spawn();
       this.scheduleNext();
     });
@@ -95,6 +100,7 @@ export default class PowerUpManager {
 
   private freeCell(): { x: number; y: number } {
     const taken = (x: number, y: number) =>
+      this.gameMap.isPortal(x, y) ||
       this.snake.getSegments().some((s) => s.x === x && s.y === y) ||
       this.apples.getApples().some((a) => Math.floor(a.x / TILE) === x && Math.floor(a.y / TILE) === y);
     let x = 0;

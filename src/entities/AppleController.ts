@@ -32,7 +32,8 @@ export default class AppleManager {
         y = Phaser.Math.Between(1, this.gameMap.heightInTiles - 2);
       } while (
         snake.getSegments().some((s) => s.x === x && s.y === y) ||
-        this.apples.some((a) => a.x === x && a.y === y)
+        this.apples.some((a) => a.x === x && a.y === y) ||
+        this.gameMap.isPortal(x, y)
       );
 
       const sprite = this.scene.add

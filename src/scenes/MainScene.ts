@@ -11,6 +11,11 @@ export default class MainScene extends Phaser.Scene {
     super('MainScene');
   }
 
+  // A tela de modos começa a partida e desliga a música do menu
+  public static stopMenuMusic(): void {
+    MainScene.musicController?.stopMusic();
+  }
+
   create(): void {
     const { width, height } = this.scale;
     addBackground(this, 'bg-day');
@@ -30,10 +35,7 @@ export default class MainScene extends Phaser.Scene {
       [
         {
           label: 'INICIAR JOGO',
-          action: () => {
-            MainScene.musicController.stopMusic();
-            this.scene.start('GameScene');
-          },
+          action: () => this.scene.start('ModeSelectScene'),
         },
         { label: 'ESCOLHA SUA COBRA', action: () => this.scene.start('SkinSelectScene') },
         { label: 'COMO JOGAR', action: () => this.scene.start('GuideScene') },

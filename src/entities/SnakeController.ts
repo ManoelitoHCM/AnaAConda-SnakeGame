@@ -1,8 +1,12 @@
 import 'phaser';
 
+// dir: direção em que a cobra andou para entrar nesta casa. O desenho usa isso para achar as
+// partes vizinhas mesmo quando elas estão longe no mapa (passou pela cerca ou por um portal).
+type Segment = { x: number, y: number, dir: number };
+
 export default class Snake {
     private scene: Phaser.Scene;
-    private segments: { x: number, y: number }[];
+    private segments: Segment[];
     private tileWidth: number;
     private tileHeight: number;
     private spriteSheetKey: string;
@@ -18,6 +22,10 @@ export default class Snake {
     public speedMultiplier = 1;
     public ghost = false; // atravessa o próprio corpo
     private tint: number | null = null;
+
+    // Regra do modo de jogo para o próximo passo (sem cerca, portais). Padrão: anda normalmente.
+    public resolveMove: (target: { x: number, y: number }, dx: number, dy: number) => { x: number, y: number } =
+        (target) => target;
 
     constructor(
         scene: Phaser.Scene,
@@ -47,6 +55,7 @@ export default class Snake {
             this.segments.push({
                 x: x - i * this.directions[direction][0],
                 y: y - i * this.directions[direction][1],
+                dir: direction,
             });
         }
     }
@@ -84,7 +93,7 @@ export default class Snake {
         }
 
         // Atualizar a posição da cabeça
-        this.segments[0] = nextMove;
+        this.segments[0] = { ...nextMove, dir: this.direction };
 
         // Adicionar novos segmentos
         if (this.growSegments > 0) {
@@ -102,9 +111,19 @@ export default class Snake {
 
     public nextPosition(): { x: number, y: number } {
         const head = this.segments[0];
-        const nextX = head.x + this.directions[this.direction][0];
-        const nextY = head.y + this.directions[this.direction][1];
-        return { x: nextX, y: nextY };
+        const [dx, dy] = this.directions[this.direction];
+        return this.resolveMove({ x: head.x + dx, y: head.y + dy }, dx, dy);
+    }
+
+    // Onde a parte vizinha estaria se fosse colada nesta (vale também do outro lado da cerca ou do portal)
+    private towardPrevious(i: number): { x: number, y: number } {
+        const [dx, dy] = this.directions[this.segments[i - 1].dir];
+        return { x: this.segments[i].x + dx, y: this.segments[i].y + dy };
+    }
+
+    private towardNext(i: number): { x: number, y: number } {
+        const [dx, dy] = this.directions[this.segments[i].dir];
+        return { x: this.segments[i].x - dx, y: this.segments[i].y - dy };
     }
 
     drawSnake(): void {
@@ -125,7 +144,7 @@ export default class Snake {
 
             if (i === 0) {
                 // Cabeça
-                const nseg = this.segments[i + 1];
+                const nseg = this.towardNext(i);
                 if (segment.y < nseg.y) {
                     tx = 3; ty = 0;
                 } else if (segment.x > nseg.x) {
@@ -137,7 +156,7 @@ export default class Snake {
                 }
             } else if (i === this.segments.length - 1) {
                 // Cauda
-                const pseg = this.segments[i - 1];
+                const pseg = this.towardPrevious(i);
                 if (pseg.y < segment.y) {
                     tx = 3; ty = 2;
                 } else if (pseg.x > segment.x) {
@@ -149,8 +168,8 @@ export default class Snake {
                 }
             } else {
                 // Corpo
-                const pseg = this.segments[i - 1];
-                const nseg = this.segments[i + 1];
+                const pseg = this.towardPrevious(i);
+                const nseg = this.towardNext(i);
                 if ((pseg.x < segment.x && nseg.x > segment.x) || (nseg.x < segment.x && pseg.x > segment.x)) {
                     tx = 1; ty = 0;
                 } else if ((pseg.x < segment.x && nseg.y > segment.y) || (nseg.x < segment.x && pseg.y > segment.y)) {
@@ -194,8 +213,8 @@ export default class Snake {
         this.tint = color;
     }
 
-    public increaseSpeed(amount: number): void {
-        this.speed += amount;
+    public setSpeed(speed: number): void {
+        this.speed = speed;
     }
 
     public getSpeed(): number {
@@ -210,7 +229,7 @@ export default class Snake {
         return this.tileHeight;
     }
 
-    getSegments(): { x: number, y: number }[] {
+    getSegments(): Segment[] {
         return this.segments;
     }
-}
+}

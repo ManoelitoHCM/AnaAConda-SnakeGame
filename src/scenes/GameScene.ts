@@ -6,15 +6,17 @@ import MusicController from '../entities/MusicController';
 import MovementController from '../entities/MovementController';
 import PowerUpManager from '../entities/PowerUpManager';
 import { isPortraitTouch, isTouch } from '../ui/theme';
-import { getSelectedSkin } from '../services/ProgressService';
+import { getSelectedMode, getSelectedSkin } from '../services/ProgressService';
 import { skinTextureKey } from '../game/skins';
 import { onBack } from '../ui/back';
 import { recordGameOver } from '../services/AdService';
 
 // Velocidade da cobra em casas por milissegundo: 0,01 é um passo a cada 100 ms.
-// Sobe SPEED_STEP a cada 5 maçãs, até 20 maçãs.
-const START_SPEED = 0.01;
-const SPEED_STEP = 0.002;
+// Sobe um pouco a cada maçã, em linha reta, até chegar a MAX_SPEED na maçã número APPLES_TO_MAX_SPEED.
+// (MAX_SPEED é a mesma velocidade máxima de antes; antes ela chegava em 20 maçãs.)
+const START_SPEED = 0.01; // um passo a cada 100 ms
+const MAX_SPEED = 0.018; // um passo a cada ~56 ms
+const APPLES_TO_MAX_SPEED = 100;
 // No celular (tela de toque, no app ou no navegador), 15% mais devagar: o analógico e o deslizar
 // são menos precisos que o teclado.
 const TOUCH_SPEED_FACTOR = 0.85;
@@ -44,7 +46,7 @@ export default class GameScene extends Phaser.Scene {
     const skinKey = skinTextureKey(getSelectedSkin().id);
     this.registry.set('score', 0);
 
-    this.gameMap = new GameMap(this, 'map', 'tile_set', 'tile_set');
+    this.gameMap = new GameMap(this, 'map', 'tile_set', 'tile_set', getSelectedMode().id);
     this.cameras.main.setBackgroundColor('#173d1e');
     this.gameMap.fitCamera(this.cameras.main);
 
@@ -52,6 +54,7 @@ export default class GameScene extends Phaser.Scene {
     const startX = Math.floor(this.gameMap.widthInTiles / 2);
     const startY = Math.floor(this.gameMap.heightInTiles / 2);
     this.snake = new Snake(this, startX, startY, 1, START_SPEED * this.speedFactor, 4, skinKey, TILE, TILE);
+    this.snake.resolveMove = (target, dx, dy) => this.gameMap.resolveMove(target, dx, dy);
     this.snake.drawSnake();
 
     this.appleController = new AppleController(this, this.gameMap, skinKey, 15);
@@ -135,10 +138,9 @@ export default class GameScene extends Phaser.Scene {
         this.score += this.powerUps.scoreMultiplier();
         this.registry.set('score', Math.floor(this.score));
 
-        // Acelera a cada 5 maçãs, até 20
-        if (this.applesEaten % 5 === 0 && this.applesEaten <= 20) {
-          this.snake.increaseSpeed(SPEED_STEP * this.speedFactor);
-        }
+        // Acelera um pouco a cada maçã, até a velocidade máxima
+        const progress = Math.min(this.applesEaten, APPLES_TO_MAX_SPEED) / APPLES_TO_MAX_SPEED;
+        this.snake.setSpeed((START_SPEED + (MAX_SPEED - START_SPEED) * progress) * this.speedFactor);
 
         if (this.score > 20 && !this.isHighSpeedMusicPlaying) {
           this.musicController.changeTrack('highSpeedMusic');
