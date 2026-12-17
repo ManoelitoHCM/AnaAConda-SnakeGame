@@ -73,7 +73,7 @@
     <a href="/">Voltar ao jogo</a>
 
     <h1>Política de privacidade do Ana Conda</h1>
-    <p class="updated">Versão de 14 de dezembro de 2026. Vale para o site (ana-conda-o-jogo.web.app) e para o app Android.</p>
+    <p class="updated">Versão de 17 de dezembro de 2026. Vale para o site (ana-conda-o-jogo.web.app) e para o app Android.</p>
 
     <h2>Em poucas palavras</h2>
     <ul>
@@ -115,6 +115,12 @@
         AdMob usa esses dados para escolher e mostrar os anúncios, medir o resultado e evitar fraude.
       </li>
       <li>
+        <strong>Para proteger o placar (Firebase App Check):</strong> antes de falar com o placar, o jogo confirma que
+        o pedido vem do site ou do app original. No site isso é feito pelo Google reCAPTCHA, que analisa dados
+        técnicos do navegador e do aparelho e como a página é usada. No app Android é feito pela Play Integrity, do
+        Google Play, que confere se o app instalado é o original. Você não precisa resolver nenhum desafio.
+      </li>
+      <li>
         <strong>Para entregar o site e o placar:</strong> como em qualquer site, o endereço IP e os dados técnicos de
         cada acesso passam pelos servidores do Google (Firebase). O jogo não guarda esses registros.
       </li>
@@ -127,6 +133,10 @@
     <h2>Para que, e com que base legal</h2>
     <ul>
       <li><strong>Placar:</strong> guardar e mostrar o recorde que você pediu para salvar (LGPD, art. 7º, V).</li>
+      <li>
+        <strong>Proteção do placar:</strong> impedir recordes gravados por programas ou por cópias alteradas do jogo.
+        A base é o legítimo interesse (art. 7º, IX).
+      </li>
       <li>
         <strong>Estatísticas do site:</strong> saber quantas pessoas jogam, em que aparelhos, e o que melhorar. A base
         é o legítimo interesse (art. 7º, IX), e você pode se opor (veja "Seus direitos").
@@ -146,7 +156,8 @@
     <h2>Com quem os dados ficam</h2>
     <p>
       O jogo usa serviços do Google: o Firebase Hosting entrega o site, o Firebase Authentication cria o
-      identificador anônimo, o Cloud Firestore guarda o placar e, só no site, o Google Analytics produz as
+      identificador anônimo, o Cloud Firestore guarda o placar, o Firebase App Check (com o reCAPTCHA no site e a
+      Play Integrity no app) protege o placar e, só no site, o Google Analytics produz as
       estatísticas e, só no app Android, o Google AdMob mostra os anúncios. Os servidores do Google podem ficar fora
       do Brasil. O Google trata esses dados pelos termos de
       proteção de dados do Firebase e do Google Analytics e pela
@@ -160,6 +171,7 @@
       <li><code>anaconda.best</code> e <code>anaconda.skin</code>: o seu recorde e a cobra escolhida (armazenamento local).</li>
       <li>A sessão anônima do Firebase, criada quando você salva um recorde pela primeira vez.</li>
       <li>Só no site: os cookies <code>_ga</code> e <code>_ga_*</code> do Google Analytics.</li>
+      <li>Só no site: o cookie <code>_GRECAPTCHA</code> do Google reCAPTCHA.</li>
       <li>
         Só no app: <code>anaconda.ads</code>, a contagem de partidas que espaça os anúncios, e a sua escolha na janela de
         consentimento do Google, onde ela aparece.
@@ -174,7 +186,8 @@
     <h2>Segurança</h2>
     <p>
       O site e o placar só funcionam por conexão segura (HTTPS). As regras do placar só deixam cada identificador
-      gravar o próprio recorde, e nenhum jogador apaga ou altera o recorde de outro.
+      gravar o próprio recorde, e nenhum jogador apaga ou altera o recorde de outro. O Firebase App Check recusa
+      pedidos que não venham do site ou do app original.
     </p>
 
     <h2>Por quanto tempo</h2>

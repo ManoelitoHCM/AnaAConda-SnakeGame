@@ -1,5 +1,6 @@
 // Build do jogo: o TypeScript vira um bundle só; imagens, músicas e a fonte viram arquivos com hash no nome
 const path = require('node:path');
+const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
 const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
@@ -27,6 +28,11 @@ module.exports = {
     ],
   },
   plugins: [
+    // Chave do site do reCAPTCHA v3 para o App Check (não é segredo: vai na página). No deploy vem da
+    // variável RECAPTCHA_SITE_KEY do GitHub; sem ela, o site roda sem App Check (veja APP_CHECK.md).
+    new webpack.DefinePlugin({
+      'process.env.RECAPTCHA_SITE_KEY': JSON.stringify(process.env.RECAPTCHA_SITE_KEY ?? ''),
+    }),
     // O <script> do bundle vai no fim do <body>, depois da capa
     new HtmlWebpackPlugin({ template: fromRoot('index.html'), inject: 'body' }),
     // Arquivos servidos com o nome fixo, sem passar pelo bundle: ícones, imagem de prévia, robots, sitemap, manifesto

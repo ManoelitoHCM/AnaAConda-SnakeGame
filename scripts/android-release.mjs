@@ -27,6 +27,10 @@ if (!existsSync(join(root, 'android', 'keystore.properties'))) {
 if (!existsSync(join(root, 'src', 'config', 'serviceAccountKey.json'))) {
   problems.push('Falta src/config/serviceAccountKey.json (configuração do Firebase, fora do Git).');
 }
+// Sem ele, o app sai sem App Check (Play Integrity) e, com a exigência ligada, não salva recordes.
+if (!existsSync(join(root, 'android', 'app', 'google-services.json'))) {
+  problems.push('Falta android/app/google-services.json (Firebase do app Android, fora do Git). Veja APP_CHECK.md.');
+}
 // O app só fala com o Firebase por HTTPS: nada de liberar HTTP no manifesto.
 const manifest = read('android/app/src/main/AndroidManifest.xml');
 if (/usesCleartextTraffic="true"|networkSecurityConfig/.test(manifest)) {

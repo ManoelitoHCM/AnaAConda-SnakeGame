@@ -42,7 +42,10 @@ jobs:
           mkdir -p src/config
           printf '%s' "$FIREBASE_WEB_CONFIG" > src/config/serviceAccountKey.json
 
+      # Chave do site do reCAPTCHA (App Check). Variável do repositório, não secret: vai na página.
       - run: npm run build
+        env:
+          RECAPTCHA_SITE_KEY: ${{ vars.RECAPTCHA_SITE_KEY }}
 
       - name: Deploy (site + regras do Firestore)
         env:

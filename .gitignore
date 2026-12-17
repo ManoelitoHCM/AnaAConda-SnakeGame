@@ -1,6 +1,8 @@
 node_modules
 dist
 serviceAccountKey.json
+# Configuração do Firebase do app Android (baixada do console), fora do Git como a do site
+google-services.json
 .firebase
 
 # App Android: a chave de envio e os builds de release nunca vão para o Git

@@ -6,6 +6,7 @@
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "noImplicitAny": true,
+    "skipLibCheck": true, // os tipos do Firebase 13 já citam o Temporal, que o TypeScript 5.9 não conhece
     "paths": { "@scenes/*": ["./src/scenes/*"] }
   },
   "include": ["src"]

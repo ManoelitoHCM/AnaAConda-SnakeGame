@@ -34,7 +34,7 @@ Neste jogo, você controla **Ana**, a cobra, e precisa coletar maçãs mágicas 
 
 ## App Android
 
-O jogo também é empacotado como app Android com o **Capacitor** (pasta `android/`): `npm run android:sync` copia o build para o projeto e `npm run android:open` abre no Android Studio. O passo a passo para publicar na Play Store está em [PLAY_STORE.md](PLAY_STORE.md).
+O jogo também é empacotado como app Android com o **Capacitor** (pasta `android/`): `npm run android:sync` copia o build para o projeto e `npm run android:open` abre no Android Studio. O passo a passo para publicar na Play Store está em [PLAY_STORE.md](PLAY_STORE.md). A proteção do placar com o Firebase App Check (site e app) está em [APP_CHECK.md](APP_CHECK.md).
 
 ## Créditos
 
