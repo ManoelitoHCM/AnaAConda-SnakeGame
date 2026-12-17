@@ -83,7 +83,11 @@ export default class GameScene extends Phaser.Scene {
     const onHidden = () => this.pauseGame();
     this.game.events.on(Phaser.Core.Events.HIDDEN, onHidden);
 
+    // Só depois do create dá para pausar a cena (o Phaser marca a cena como rodando ao fim dele)
+    this.events.once(Phaser.Scenes.Events.CREATE, () => this.startCountdown());
+
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scene.stop('CountdownScene');
       this.scale.off('resize', onResize);
       this.game.events.off(Phaser.Core.Events.HIDDEN, onHidden);
       this.scene.stop('HudScene');
@@ -98,17 +102,29 @@ export default class GameScene extends Phaser.Scene {
     return this.powerUps?.getActiveEffects() ?? [];
   }
 
-  // Chamado pela tecla ESC e pelo botão de pause da HUD
   // Analógico do celular (HudScene): a direção segurada, ou null com o dedo no centro ou fora dele
   public steer(direction: number | null): void {
     this.movementController.stickDirection = direction;
   }
 
+  // Chamado pela tecla ESC e pelo botão de pause da HUD.
+  // Também chamado pelo voltar do Android, ao ir para segundo plano e pelo ESC durante a contagem
   public pauseGame(): void {
-    if (!this.scene.isActive()) return;
-    this.scene.pause();
+    if (this.scene.isActive()) {
+      this.scene.pause();
+    } else if (!this.scene.isActive('CountdownScene')) {
+      return; // já está no PAUSE (ou fora da partida)
+    }
+    // Pausar na contagem (ou no "VAI!") volta para o PAUSE; ao continuar, conta de novo
+    this.scene.stop('CountdownScene');
     this.musicController.pauseMusic();
     this.scene.launch('PauseScene');
+  }
+
+  // Cobra parada até a contagem 3, 2, 1 acabar (CountdownScene retoma a partida)
+  public startCountdown(): void {
+    this.scene.pause();
+    this.scene.launch('CountdownScene');
   }
 
   update(time: number, delta: number): void {

@@ -2,6 +2,7 @@ import 'phaser';
 import MusicController from '../entities/MusicController';
 import { addText, isTouch, makeClickable } from '../ui/theme';
 import { onBack } from '../ui/back';
+import type GameScene from './GameScene';
 
 export default class PauseScene extends Phaser.Scene {
   private musicController: MusicController;
@@ -22,7 +23,8 @@ export default class PauseScene extends Phaser.Scene {
     const resume = () => {
       this.musicController.resumeMusic();
       this.scene.stop();
-      this.scene.resume('GameScene');
+      // A cobra só volta a andar depois da contagem 3, 2, 1
+      (this.scene.get('GameScene') as GameScene).startCountdown();
     };
     onBack(this, resume, { once: true });
     makeClickable(overlay, resume);
