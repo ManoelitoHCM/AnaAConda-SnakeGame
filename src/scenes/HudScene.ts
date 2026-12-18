@@ -4,6 +4,7 @@ import { addText, isTouch, makeClickable, uiScale } from '../ui/theme';
 import Joystick from '../ui/Joystick';
 import { addMusicToggle } from '../ui/musicToggle';
 import type GameScene from './GameScene';
+import { t } from '../i18n';
 
 /** Placar, efeitos ativos e botão de pause por cima do jogo, no tamanho da tela (sem o zoom do mapa). */
 export default class HudScene extends Phaser.Scene {
@@ -18,12 +19,12 @@ export default class HudScene extends Phaser.Scene {
     const margin = Math.round(16 * s);
     this.effectIcons = [];
 
-    const score = addText(this, margin, margin, `PONTOS: ${this.registry.get('score') ?? 0}`, 16).setOrigin(0, 0);
-    const onScore = (_parent: unknown, value: number) => score.setText(`PONTOS: ${value}`);
+    const score = addText(this, margin, margin, t('common.score', { score: this.registry.get('score') ?? 0 }), 16).setOrigin(0, 0);
+    const onScore = (_parent: unknown, value: number) => score.setText(t('common.score', { score: value }));
     this.registry.events.on('changedata-score', onScore);
 
     // Botão de pause: no celular não existe ESC
-    const pause = addText(this, this.scale.width - margin, margin, isTouch() ? 'PAUSE' : 'ESC: PAUSAR', 16).setOrigin(1, 0);
+    const pause = addText(this, this.scale.width - margin, margin, t(isTouch() ? 'hud.pauseTouch' : 'hud.pause'), 16).setOrigin(1, 0);
     pause.setPadding(12, 8, 4, 8); // área de toque maior
     makeClickable(pause, () => (this.scene.get('GameScene') as any).pauseGame());
 

@@ -10,9 +10,9 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
 const version = JSON.parse(read('package.json')).version;
 
-function run(command, cwd = root) {
+function run(command, cwd = root, env = process.env) {
   console.log(`\n> ${command}`);
-  const result = spawnSync(command, { cwd, stdio: 'inherit', shell: true });
+  const result = spawnSync(command, { cwd, env, stdio: 'inherit', shell: true });
   if (result.status !== 0) {
     console.error(`\nFalhou: ${command}`);
     process.exit(result.status ?? 1);
@@ -32,6 +32,12 @@ const manifest = read('android/app/src/main/AndroidManifest.xml');
 if (/usesCleartextTraffic="true"|networkSecurityConfig/.test(manifest)) {
   problems.push('O AndroidManifest.xml libera HTTP: tire o usesCleartextTraffic.');
 }
+// Anúncios: o release usa os IDs do jogo no AdMob, nunca os de teste.
+const admob = JSON.parse(read('src/config/admob.json'));
+const adUnit = /^ca-app-pub-\d+\/\d+$/;
+if (!/^ca-app-pub-\d+~\d+$/.test(admob.appId) || !adUnit.test(admob.interstitial) || !adUnit.test(admob.rewarded)) {
+  problems.push('Faltam os IDs do AdMob em src/config/admob.json (app, intersticial e vídeo premiado). Veja PLAY_STORE.md.');
+}
 if (!/^\d+\.\d+\.\d+$/.test(version)) {
   problems.push(`Versão "${version}" fora do formato 1.2.3 (npm version patch|minor|major).`);
 }
@@ -42,7 +48,7 @@ if (problems.length > 0) {
 }
 
 // 2. Build do jogo, cópia para o projeto Android e build assinado.
-run('npm run build');
+run('npm run build', root, { ...process.env, ADS_ENV: 'release' });
 run('npx cap sync android');
 // Com o caminho (.\gradlew.bat): alguns terminais do Windows não procuram comandos na pasta atual.
 const gradlew = process.platform === 'win32' ? '.\\gradlew.bat' : './gradlew';

@@ -1,0 +1,105 @@
+{
+  "language": { "toggle": "LANGUAGE: EN" },
+  "common": {
+    "loadingPct": "LOADING {pct}%",
+    "loading": "LOADING...",
+    "subtitle": "THE GAME",
+    "back": "ESC - BACK",
+    "backTouch": "< BACK",
+    "score": "SCORE: {score}"
+  },
+  "menu": {
+    "start": "START GAME",
+    "skins": "CHOOSE YOUR SNAKE",
+    "guide": "HOW TO PLAY",
+    "scoreboard": "LEADERBOARD",
+    "credits": "CREDITS"
+  },
+  "music": { "on": "MUSIC: ON", "off": "MUSIC: OFF" },
+  "modes": {
+    "title": "CHOOSE A MODE",
+    "classic": { "name": "CLASSIC", "description": "HIT THE WALL AND IT'S OVER" },
+    "wrap": { "name": "NO WALLS", "description": "LEAVE ONE SIDE, COME BACK ON THE OTHER" },
+    "portals": { "name": "PORTALS", "description": "ENTER A PORTAL, EXIT THE SAME COLOR" }
+  },
+  "hud": { "pause": "ESC: PAUSE", "pauseTouch": "PAUSE" },
+  "pause": { "title": "PAUSED", "resume": "ESC - RESUME", "resumeTouch": "TAP TO RESUME" },
+  "continue": {
+    "title": "CONTINUE?",
+    "watch": "WATCH A VIDEO TO CONTINUE",
+    "skip": "NO THANKS",
+    "note": "ONCE PER GAME",
+    "failed": "VIDEO NOT AVAILABLE"
+  },
+  "gameOver": {
+    "title": "GAME OVER",
+    "newSkin": "NEW SNAKE: {names}!",
+    "save": "PRESS ENTER TO SAVE",
+    "saveTouch": "> SAVE <",
+    "saving": "SAVING...",
+    "saved": "SCORE SAVED!",
+    "notRecord": "YOUR PREVIOUS BEST IS HIGHER",
+    "error": "COULDN'T SAVE. TRY AGAIN.",
+    "playAgain": "PLAY AGAIN",
+    "menu": "MENU",
+    "namePlaceholder": "YOUR NAME",
+    "nameInvalid": "Use up to 20 characters: letters without accents, numbers or hyphens."
+  },
+  "guide": {
+    "title": "HOW TO PLAY",
+    "moveTouch": "MOVE: STICK ON THE LEFT OR SWIPE",
+    "buttonsTouch": "PAUSE AND MUSIC: BUTTONS IN THE CORNER",
+    "moveKeys": "MOVE: ARROWS OR W A S D",
+    "keys": "PAUSE: ESC   MUSIC: M",
+    "fruits": "FRUITS (THEY SHOW UP AS YOU SCORE)",
+    "apple": "APPLE",
+    "appleDescription": "+1 POINT AND THE SNAKE GROWS",
+    "trap": "{name} (TRAP)",
+    "unlockAt": "FROM {score} POINTS",
+    "fromStart": "FROM THE START"
+  },
+  "powerUps": {
+    "double": { "name": "STARFRUIT", "description": "DOUBLE POINTS FOR 8S", "label": "POINTS x2!" },
+    "fast": { "name": "CHILI", "description": "FASTER, BUT POINTS x1.5 FOR 5S", "label": "CHILI! POINTS x1.5" },
+    "shrink": { "name": "KIWI", "description": "THE SNAKE LOSES 3 PARTS", "label": "SHRUNK!" },
+    "ghost": { "name": "GRAPE", "description": "PASS THROUGH YOUR BODY FOR 5S", "label": "GHOST!" },
+    "reverse": { "name": "ROTTEN FRUIT", "description": "CONTROLS REVERSED FOR 4S", "label": "CONTROLS REVERSED!" },
+    "slow": { "name": "BLUEBERRY", "description": "SLOWER SNAKE FOR 6S", "label": "SLOW DOWN!" }
+  },
+  "skins": {
+    "title": "CHOOSE YOUR SNAKE",
+    "current": "CURRENT SNAKE",
+    "unlocked": "UNLOCKED",
+    "locked": "SCORE {score} POINTS TO UNLOCK\nYOUR BEST: {best}",
+    "choose": "ENTER - SELECT",
+    "chooseTouch": "> SELECT <",
+    "ana": "ANA",
+    "coral": "CORAL",
+    "piton": "PYTHON",
+    "naja": "COBRA",
+    "albina": "ALBINO"
+  },
+  "scoreboard": { "title": "LEADERBOARD", "empty": "NO SCORES YET" },
+  "credits": {
+    "title": "CREDITS",
+    "privacy": "Privacy policy",
+    "adPrivacy": "Ad privacy",
+    "privacyPage": "privacy.html",
+    "lines": "Developed by: Manoelito Holanda\nTools: Phaser, TypeScript, Tiled\nMusic: tracks from Pixabay\nFont: Press Start 2P (SIL OFL)\nInspired by: the classic Nokia snake game\nThanks to: my therapist, family and friends"
+  },
+  "cover": {
+    "title": "Ana Conda: free online snake game",
+    "rotate": "TURN YOUR PHONE<br>TO PLAY",
+    "lead": "The snake game with special fruits, snakes to unlock and an online leaderboard. Free, in your computer or phone browser.",
+    "play": "Play",
+    "howTitle": "How to play",
+    "how": "<li>Move Ana with the arrow keys or W A S D. On a phone, use the stick in the left corner or swipe the screen.</li><li>Each apple is worth 1 point and makes the snake grow. Apples blink and disappear after a while.</li><li>Every apple makes the snake a little faster, up to the limit at apple 100. At higher levels, two apples show up.</li><li>Three modes: Classic (hitting the wall ends the game), No walls (leave one side and come back on the other) and Portals (enter a portal and exit the one with the same color).</li><li>Hitting your own body ends the game. Pause with Esc, or with the PAUSE button on a phone. Turn the music on and off with the MUSIC button or the M key.</li>",
+    "fruitsTitle": "Special fruits",
+    "fruits": "<li>Starfruit, from the start: double points for 8 seconds.</li><li>Chili, from 8 points: faster, but points are worth 1.5 for 5 seconds.</li><li>Kiwi, from 18: the snake loses 3 parts.</li><li>Grape, from 25: pass through your own body for 5 seconds.</li><li>Rotten fruit, from 30: controls reversed for 4 seconds.</li><li>Blueberry, from 45: the snake slows down for 6 seconds.</li>",
+    "skinsTitle": "Snakes to choose",
+    "skins": "Ana is unlocked from the start. Coral, Python, Cobra and Albino arrive when your best score reaches 10, 25, 50 and 80 points.",
+    "rankingTitle": "Online leaderboard",
+    "ranking": "The top 10 scores go on the leaderboard, with the nickname you choose (letters, numbers and hyphens).",
+    "footer": "Made by Manoelito Holanda with Phaser and TypeScript. Music from Pixabay. <a href=\"https://github.com/ManoelitoHCM/AnaAConda-SnakeGame\">Code on GitHub</a>. <a href=\"/privacy.html\">Privacy policy</a>."
+  }
+}

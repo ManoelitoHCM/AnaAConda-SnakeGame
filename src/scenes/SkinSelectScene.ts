@@ -3,6 +3,7 @@ import { SKINS, skinTextureKey } from '../game/skins';
 import { getBestScore, getSelectedSkin, isUnlocked, selectSkin } from '../services/ProgressService';
 import { addBackground, addPanel, addText, COLORS, isTouch, makeClickable, relayoutOnResize, uiScale } from '../ui/theme';
 import { onBack } from '../ui/back';
+import { t } from '../i18n';
 
 // Desenho de prévia: uma cobra em "S" com as mesmas peças do jogo (coluna, linha, frame)
 const PREVIEW: [number, number, number][] = [
@@ -35,7 +36,7 @@ export default class SkinSelectScene extends Phaser.Scene {
     addBackground(this, 'bg-day');
     this.add.rectangle(width / 2, height / 2, width, height, 0x0a141e, 0.45);
     addPanel(this, width / 2, height / 2, Math.round(720 * s), Math.round(520 * s));
-    addText(this, width / 2, height / 2 - 200 * s, 'ESCOLHA SUA COBRA', 28, COLORS.sun, COLORS.wood);
+    addText(this, width / 2, height / 2 - 200 * s, t('skins.title'), 28, COLORS.sun, COLORS.wood);
 
     // Prévia
     const cell = Math.round(64 * s);
@@ -59,7 +60,7 @@ export default class SkinSelectScene extends Phaser.Scene {
     makeClickable(this.confirmText, () => this.confirm());
 
     const back = () => this.scene.start('MainScene');
-    makeClickable(addText(this, width / 2, height - 30 * s, isTouch() ? '< VOLTAR' : 'ESC - VOLTAR', 16), back);
+    makeClickable(addText(this, width / 2, height - 30 * s, t(isTouch() ? 'common.backTouch' : 'common.back'), 16), back);
 
     // Teclado
     const onKey = (e: KeyboardEvent) => {
@@ -110,13 +111,13 @@ export default class SkinSelectScene extends Phaser.Scene {
       else part.setTint(0x222222).setAlpha(0.8); // silhueta enquanto bloqueada
     });
 
-    this.nameText.setText(unlocked ? skin.name : '???');
+    this.nameText.setText(unlocked ? t(`skins.${skin.id}`) : '???');
     this.infoText.setText(
       unlocked
-        ? skin.id === getSelectedSkin().id ? 'COBRA ATUAL' : 'LIBERADA'
-        : `FAÇA ${skin.unlockScore} PONTOS PARA LIBERAR\nSEU RECORDE: ${getBestScore()}`,
+        ? t(skin.id === getSelectedSkin().id ? 'skins.current' : 'skins.unlocked')
+        : t('skins.locked', { score: skin.unlockScore, best: getBestScore() }),
     );
     this.counter.setText(`${this.index + 1} / ${SKINS.length}`);
-    this.confirmText.setText(unlocked ? (isTouch() ? '> ESCOLHER <' : 'ENTER - ESCOLHER') : '');
+    this.confirmText.setText(unlocked ? (t(isTouch() ? 'skins.chooseTouch' : 'skins.choose')) : '');
   }
 }
