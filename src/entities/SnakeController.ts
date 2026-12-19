@@ -21,6 +21,7 @@ export default class Snake {
     // Modificadores dos power-ups
     public speedMultiplier = 1;
     public ghost = false; // atravessa o próprio corpo
+    public shielded = false; // logo depois de continuar a partida: atravessa o corpo e pisca
     private tint: number | null = null;
 
     // Regra do modo de jogo para o próximo passo (sem cerca, portais). Padrão: anda normalmente.
@@ -103,7 +104,7 @@ export default class Snake {
     }
 
     public checkSelfCollision(x: number, y: number): boolean {
-        if (this.ghost) return false;
+        if (this.ghost || this.shielded) return false;
         // A cauda libera a casa dela neste mesmo passo, a menos que a cobra esteja crescendo
         const body = this.growSegments > 0 ? this.segments.slice(1) : this.segments.slice(1, -1);
         return body.some(segment => segment.x === x && segment.y === y);
@@ -198,8 +199,28 @@ export default class Snake {
                 sprite.setFrame(frameIndex);
             }
             if (this.tint === null) sprite.clearTint(); else sprite.setTint(this.tint);
-            sprite.setAlpha(this.ghost ? 0.55 : 1);
+            const blink = this.shielded && Math.floor(this.scene.time.now / 150) % 2 === 0;
+            sprite.setAlpha(blink ? 0.3 : this.ghost ? 0.55 : 1);
         }
+    }
+
+    /**
+     * Continuar a partida: a cauda vira a cabeça e a cobra sai por onde a cauda acabou de passar,
+     * casa que ficou livre no último passo (e que existe no mapa, mesmo encostada na cerca).
+     */
+    public reverse(): void {
+        const old = this.segments;
+        const n = old.length - 1;
+        // Cada parte guarda a direção em que entrou na casa; de trás para frente, é a oposta da vizinha
+        this.segments = old.map((_, j) => {
+            const segment = old[n - j];
+            const from = j < n ? old[n - j - 1] : old[0];
+            return { x: segment.x, y: segment.y, dir: (from.dir + 2) % 4 };
+        });
+        // O corpo fica atrás da cabeça nova: não pode virar para ele
+        this.lastMovedDirection = this.segments[0].dir;
+        this.direction = (old[n].dir + 2) % 4;
+        this.moveDelay = 0;
     }
 
     // Remove partes da cauda, mantendo pelo menos 3

@@ -1,6 +1,7 @@
 import 'phaser';
 import { PLAYER_NAME_PATTERN } from '../services/ScoreService';
 import { FONT, fontSize, isTouch } from '../ui/theme';
+import { t } from '../i18n';
 
 /**
  * Campo de nome como <input> HTML comum, posicionado por cima do canvas.
@@ -16,7 +17,7 @@ export default class PlayerInputHandler {
     const input = document.createElement('input');
     input.type = 'text';
     input.id = 'playerName';
-    input.placeholder = 'SEU NOME';
+    input.placeholder = t('gameOver.namePlaceholder');
     input.maxLength = 20;
     input.autocomplete = 'off';
     input.enterKeyHint = 'done';
@@ -76,7 +77,7 @@ export default class PlayerInputHandler {
     if (PLAYER_NAME_PATTERN.test(playerName)) {
       this.onSave(playerName);
     } else {
-      alert('Use até 20 caracteres: letras sem acento, números ou hífen.');
+      alert(t('gameOver.nameInvalid'));
     }
   }
 

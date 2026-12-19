@@ -80,9 +80,22 @@ export function addText(
     .setOrigin(0.5);
 }
 
-// Fundo cobrindo a tela inteira, em qualquer proporção
+// Faixa escura atrás de um texto pequeno sobre o fundo desenhado (linhas de ajuda)
+export function withBackdrop(scene: Phaser.Scene, text: Phaser.GameObjects.Text): Phaser.GameObjects.Text {
+  const s = uiScale(scene);
+  return text.setBackgroundColor('rgba(10, 20, 30, 0.6)').setPadding(Math.round(16 * s), Math.round(10 * s));
+}
+
+// Entrada suave da tela, a partir do verde-escuro do jogo (o mesmo do fundo do canvas)
+export function fadeIn(scene: Phaser.Scene): void {
+  scene.cameras.main.fadeIn(180, 0x14, 0x26, 0x1a);
+}
+
+// Fundo cobrindo a tela inteira, em qualquer proporção. Toda tela de menu começa por ele,
+// então é aqui que ela ganha a entrada suave.
 export function addBackground(scene: Phaser.Scene, key: string): Phaser.GameObjects.Image {
   const { width, height } = scene.scale;
+  fadeIn(scene);
   const bg = scene.add.image(width / 2, height / 2, key);
   bg.setScale(Math.max(width / bg.width, height / bg.height));
   return bg;

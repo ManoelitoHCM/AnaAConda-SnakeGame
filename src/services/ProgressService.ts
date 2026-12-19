@@ -6,6 +6,7 @@ const BEST_KEY = 'anaconda.best';
 const SKIN_KEY = 'anaconda.skin';
 const MODE_KEY = 'anaconda.mode';
 const MUSIC_KEY = 'anaconda.music';
+const CONTROL_SIDE_KEY = 'anaconda.controlSide';
 
 function read(key: string): string | null {
   try {
@@ -56,6 +57,17 @@ export function isMusicOn(): boolean {
 
 export function setMusicOn(on: boolean): void {
   write(MUSIC_KEY, on ? 'on' : 'off');
+}
+
+// Lado da tela do analógico (tela de toque). O outro lado fica para o deslize.
+export type ControlSide = 'left' | 'right';
+
+export function getControlSide(): ControlSide {
+  return read(CONTROL_SIDE_KEY) === 'right' ? 'right' : 'left';
+}
+
+export function setControlSide(side: ControlSide): void {
+  write(CONTROL_SIDE_KEY, side);
 }
 
 /** Registra a pontuação da partida e devolve as cobras liberadas agora. */

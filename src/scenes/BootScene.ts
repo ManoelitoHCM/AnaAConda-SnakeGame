@@ -2,6 +2,7 @@ import 'phaser';
 import { addBackground, addText, COLORS, uiScale, relayoutOnResize } from '../ui/theme';
 import { waitForPlay } from '../ui/cover';
 import { applySavedMusic } from '../ui/musicToggle';
+import { createIconTextures } from '../ui/icons';
 
 import bgDay from '../assets/ui/bg-day.webp';
 import bgDusk from '../assets/ui/bg-dusk.webp';
@@ -14,6 +15,7 @@ import fruitsSheet from '../assets/images/fruits.png';
 import { SKINS, skinTextureKey } from '../game/skins';
 import menuMusic from '../assets/soundtrack/main-scene.mp3';
 import backgroundMusic from '../assets/soundtrack/game-start.mp3';
+import { t } from '../i18n';
 
 export default class BootScene extends Phaser.Scene {
   private waitingPlay = false;
@@ -26,8 +28,8 @@ export default class BootScene extends Phaser.Scene {
   // vêm depois, em segundo plano (LateAudioScene): são as maiores e só tocam bem mais tarde.
   preload(): void {
     const { width, height } = this.scale;
-    const progress = addText(this, width / 2, height / 2, 'CARREGANDO 0%', 16);
-    this.load.on('progress', (value: number) => progress.setText(`CARREGANDO ${Math.round(value * 100)}%`));
+    const progress = addText(this, width / 2, height / 2, t('common.loadingPct', { pct: 0 }), 16);
+    this.load.on('progress', (value: number) => progress.setText(t('common.loadingPct', { pct: Math.round(value * 100) })));
     this.load.once('complete', () => progress.destroy());
 
     // Telas
@@ -53,9 +55,10 @@ export default class BootScene extends Phaser.Scene {
   create(): void {
     const { width, height } = this.scale;
     applySavedMusic(this.game); // começa mudo se o jogador desligou a música da outra vez
+    createIconTextures(this);
     addBackground(this, 'bg-day');
     addText(this, width / 2, height * 0.2, 'ANA CONDA', 64, COLORS.sun);
-    addText(this, width / 2, height * 0.2 + 70 * uiScale(this), 'O JOGO', 24);
+    addText(this, width / 2, height * 0.2 + 70 * uiScale(this), t('common.subtitle'), 24);
 
     // Começa a baixar as músicas da partida enquanto o jogador está na capa e no menu
     if (!this.scene.isActive('LateAudioScene') && !this.cache.audio.exists('gameOverMusic')) {

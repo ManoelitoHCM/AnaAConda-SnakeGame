@@ -1,0 +1,125 @@
+name: Deploy Play Store
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      track:
+        description: 'Faixa da Play Store'
+        required: true
+        default: 'internal'
+        type: choice
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+      status:
+        description: 'Status da versão (use draft se o app ainda for rascunho na loja)'
+        required: true
+        default: 'completed'
+        type: choice
+        options:
+          - completed
+          - draft
+          - inProgress
+          - halted
+
+concurrency:
+  group: deploy-playstore
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # Confere os secrets antes de tudo, sem imprimir os valores
+      - name: Conferir secrets
+        env:
+          FIREBASE_WEB_CONFIG: ${{ secrets.FIREBASE_WEB_CONFIG }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PLAY_STORE_SERVICE_ACCOUNT: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT }}
+        run: |
+          echo "$FIREBASE_WEB_CONFIG" | jq -e '.apiKey and .projectId' > /dev/null \
+            || { echo '::error::FIREBASE_WEB_CONFIG vazio ou sem apiKey/projectId'; exit 1; }
+          [ -n "$ANDROID_KEYSTORE_BASE64" ] \
+            || { echo '::error::ANDROID_KEYSTORE_BASE64 vazio'; exit 1; }
+          [ -n "$ANDROID_KEYSTORE_PASSWORD" ] \
+            || { echo '::error::ANDROID_KEYSTORE_PASSWORD vazio'; exit 1; }
+          [ -n "$ANDROID_KEY_ALIAS" ] \
+            || { echo '::error::ANDROID_KEY_ALIAS vazio'; exit 1; }
+          [ -n "$ANDROID_KEY_PASSWORD" ] \
+            || { echo '::error::ANDROID_KEY_PASSWORD vazio'; exit 1; }
+          echo "$PLAY_STORE_SERVICE_ACCOUNT" | jq -e '.type == "service_account" and .private_key and .client_email' > /dev/null \
+            || { echo '::error::PLAY_STORE_SERVICE_ACCOUNT nao e o JSON de uma conta de servico valida'; exit 1; }
+          echo "Conta Play Store: $(echo "$PLAY_STORE_SERVICE_ACCOUNT" | jq -r .client_email)"
+
+      - run: npm ci
+
+      - name: Config web do Firebase
+        env:
+          FIREBASE_WEB_CONFIG: ${{ secrets.FIREBASE_WEB_CONFIG }}
+        run: |
+          mkdir -p src/config
+          printf '%s' "$FIREBASE_WEB_CONFIG" > src/config/serviceAccountKey.json
+
+      - name: Configurar chave de assinatura Android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          cat <<EOF > android/keystore.properties
+          storeFile=$RUNNER_TEMP/upload.jks
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
+          EOF
+
+      - name: Build de release (.aab e .apk)
+        run: |
+          chmod +x android/gradlew
+          npm run android:release
+
+      - name: Salvar artefatos do build
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release
+          path: |
+            release/*.aab
+            release/*.apk
+          if-no-files-found: error
+
+      - name: Enviar para a Play Store
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT }}
+          packageName: io.github.manoelitohcm.anaconda
+          releaseFiles: release/ana-conda-*.aab
+          track: ${{ inputs.track || 'internal' }}
+          status: ${{ inputs.status || 'completed' }}
+
+      - name: Limpar arquivos sensiveis
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/upload.jks" android/keystore.properties src/config/serviceAccountKey.json

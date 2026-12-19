@@ -6,15 +6,23 @@ import MainScene from '@scenes/MainScene';
 import GameScene from '@scenes/GameScene';
 import PauseScene from '@scenes/PauseScene';
 import HudScene from '@scenes/HudScene';
+import CountdownScene from '@scenes/CountdownScene';
 import SkinSelectScene from '@scenes/SkinSelectScene';
 import GuideScene from '@scenes/GuideScene';
 import GameOverScene from '@scenes/GameOverScene';
 import CreditsScene from '@scenes/CreditScene';
 import ModeSelectScene from '@scenes/ModeSelectScene';
+import OptionsScene from '@scenes/OptionsScene';
 import ScoreBoardScene from '@scenes/ScoreBoardScene';
 import LateAudioScene from '@scenes/LateAudioScene';
+import ContinueScene from '@scenes/ContinueScene';
 import { isNativeApp, setupNativeApp } from './native/app';
+import { startAds } from './services/AdService';
 import { listenMusicKey } from './ui/musicToggle';
+import { applyToPage } from './i18n';
+
+// Capa e aviso "gire o celular" no idioma do aparelho (ou no escolhido no menu)
+applyToPage();
 
 // No app Android a capa não aparece nem por um instante (o CSS do index.html esconde com esta classe)
 if (isNativeApp) document.documentElement.classList.add('native-app');
@@ -45,7 +53,7 @@ const config: Phaser.Types.Core.GameConfig = {
   input: {
     activePointers: 2, // analógico e toque ao mesmo tempo
   },
-  scene: [BootScene, MainScene, ScoreBoardScene, GameScene, HudScene, PauseScene, GameOverScene, CreditsScene, SkinSelectScene, ModeSelectScene, GuideScene, LateAudioScene],
+  scene: [BootScene, MainScene, ScoreBoardScene, GameScene, HudScene, PauseScene, CountdownScene, GameOverScene, CreditsScene, SkinSelectScene, ModeSelectScene, OptionsScene, GuideScene, LateAudioScene, ContinueScene],
 };
 
 async function startGame(): Promise<void> {
@@ -53,6 +61,7 @@ async function startGame(): Promise<void> {
   const game = new Phaser.Game(config);
   setupNativeApp(game);
   listenMusicKey(game);
+  void startAds(); // só no app Android; não segura o jogo
   // Só em desenvolvimento: acesso pelo console do navegador para depurar (window.game)
   if (process.env.NODE_ENV !== 'production') (window as any).game = game;
 }
