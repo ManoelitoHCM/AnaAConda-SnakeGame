@@ -1,6 +1,6 @@
 import 'phaser';
 import { ActiveEffect } from '../entities/PowerUpManager';
-import { addText, COLORS, isTouch, relayoutOnResize, uiScale } from '../ui/theme';
+import { addText, isTouch, relayoutOnResize, uiScale } from '../ui/theme';
 import Joystick from '../ui/Joystick';
 import { addMusicButton } from '../ui/musicToggle';
 import { addIconButton } from '../ui/icons';
@@ -10,12 +10,10 @@ import type GameScene from './GameScene';
 
 const APPLE_FRAME = 15; // a maçã fica na folha de cada cobra
 
-/** Placar, efeitos ativos, botões de pause e som e a contagem 3-2-1, por cima do jogo e no tamanho da tela (sem o zoom do mapa). */
+/** Placar, efeitos ativos, botões de pause e som, por cima do jogo e no tamanho da tela (sem o zoom do mapa). */
 export default class HudScene extends Phaser.Scene {
   private effectIcons: { icon: Phaser.GameObjects.Image; time: Phaser.GameObjects.Text }[] = [];
   private effectsTop = 0;
-  private countdownTimer: Phaser.Time.TimerEvent | null = null;
-  private countdownText: Phaser.GameObjects.Text | null = null;
 
   constructor() {
     super('HudScene');
@@ -30,8 +28,6 @@ export default class HudScene extends Phaser.Scene {
     const s = uiScale(this);
     const margin = Math.round(16 * s);
     this.effectIcons = [];
-    this.countdownTimer = null;
-    this.countdownText = null;
 
     // Pontos: maçã + número sobre uma faixa escura, legível em cima da grama
     const appleSize = Math.round(40 * s);
@@ -80,46 +76,10 @@ export default class HudScene extends Phaser.Scene {
       new Joystick(this, (direction) => this.gameScene.steer(direction));
     }
 
-    // A partida começa (ou volta da pausa) parada: a contagem libera a cobra.
-    // Ao redimensionar, a HUD se recria e, se a contagem estava no meio, começa de novo.
-    if (this.gameScene.isFrozen()) this.countdown(() => this.gameScene.unfreeze());
-
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.registry.events.off('changedata-score', onScore);
     });
     relayoutOnResize(this);
-  }
-
-  /** 3, 2, 1 no meio da tela; depois chama done. Recomeça se já houver uma contagem. */
-  public countdown(done: () => void): void {
-    this.cancelCountdown();
-    const steps = ['3', '2', '1'];
-    let i = 0;
-    const text = addText(this, this.scale.width / 2, this.scale.height / 2, '', 64, COLORS.sun);
-    const show = () => {
-      text.setText(steps[i]).setScale(1.8).setAlpha(1);
-      this.tweens.add({ targets: text, scale: 1, duration: 260, ease: 'Back.Out' });
-      this.tweens.add({ targets: text, alpha: 0.2, delay: 260, duration: 160 });
-    };
-    show();
-    this.countdownText = text;
-    this.countdownTimer = this.time.addEvent({
-      delay: 450,
-      repeat: steps.length - 1,
-      callback: () => {
-        i += 1;
-        if (i < steps.length) return show();
-        this.cancelCountdown();
-        done();
-      },
-    });
-  }
-
-  public cancelCountdown(): void {
-    this.countdownTimer?.remove();
-    this.countdownText?.destroy();
-    this.countdownTimer = null;
-    this.countdownText = null;
   }
 
   // Ícones dos efeitos ativos com os segundos restantes, abaixo do placar

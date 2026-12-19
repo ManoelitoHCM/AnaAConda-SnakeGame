@@ -9,7 +9,6 @@ import { fadeIn, isPortraitTouch, isTouch } from '../ui/theme';
 import { getSelectedMode, getSelectedSkin } from '../services/ProgressService';
 import { skinTextureKey } from '../game/skins';
 import { onBack } from '../ui/back';
-import type HudScene from './HudScene';
 
 // Velocidade da cobra em casas por milissegundo: 0,01 é um passo a cada 100 ms.
 // Sobe um pouco a cada maçã, em linha reta, até chegar a MAX_SPEED na maçã número APPLES_TO_MAX_SPEED.
@@ -33,8 +32,6 @@ export default class GameScene extends Phaser.Scene {
   private pauseKey: Phaser.Input.Keyboard.Key;
   private isHighSpeedMusicPlaying: boolean = false;
   private speedFactor: number = 1;
-  // Parada durante a contagem 3-2-1 (no começo e ao voltar da pausa), que fica na HUD
-  private frozen = true;
 
   constructor() {
     super('GameScene');
@@ -44,7 +41,6 @@ export default class GameScene extends Phaser.Scene {
     this.score = 0;
     this.applesEaten = 0;
     this.isHighSpeedMusicPlaying = false;
-    this.frozen = true;
     this.speedFactor = isTouch() ? TOUCH_SPEED_FACTOR : 1;
     const skinKey = skinTextureKey(getSelectedSkin().id);
     this.registry.set('score', 0);
@@ -88,7 +84,11 @@ export default class GameScene extends Phaser.Scene {
     const onHidden = () => this.pauseGame();
     this.game.events.on(Phaser.Core.Events.HIDDEN, onHidden);
 
+    // Só depois do create dá para pausar a cena (o Phaser marca a cena como rodando ao fim dele)
+    this.events.once(Phaser.Scenes.Events.CREATE, () => this.startCountdown());
+
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scene.stop('CountdownScene');
       this.scale.off('resize', onResize);
       this.game.events.off(Phaser.Core.Events.HIDDEN, onHidden);
       this.scene.stop('HudScene');
@@ -108,33 +108,30 @@ export default class GameScene extends Phaser.Scene {
     this.movementController.stickDirection = direction;
   }
 
-  public isFrozen(): boolean {
-    return this.frozen;
-  }
-
-  public unfreeze(): void {
-    this.frozen = false;
-  }
-
-  private get hud(): HudScene {
-    return this.scene.get('HudScene') as HudScene;
-  }
-
-  // Chamado pela tecla ESC, pelo botão de pause da HUD, pelo voltar do Android e ao sair do app
+  // Chamado pela tecla ESC e pelo botão de pause da HUD.
+  // Também chamado pelo voltar do Android, ao ir para segundo plano e pelo ESC durante a contagem
   public pauseGame(): void {
-    if (!this.scene.isActive()) return;
-    this.scene.pause();
-    this.hud.cancelCountdown();
+    if (this.scene.isActive()) {
+      this.scene.pause();
+    } else if (!this.scene.isActive('CountdownScene')) {
+      return; // já está no PAUSE (ou fora da partida)
+    }
+    // Pausar na contagem (ou no "VAI!") volta para o PAUSE; ao continuar, conta de novo
+    this.scene.stop('CountdownScene');
     this.musicController.pauseMusic();
     this.scene.launch('PauseScene');
   }
 
-  // Chamado pela PauseScene ao continuar: a cobra espera uma nova contagem para não bater de surpresa
+  // Cobra parada até a contagem 3, 2, 1 acabar (CountdownScene retoma a partida)
+  public startCountdown(): void {
+    this.scene.pause();
+    this.scene.launch('CountdownScene');
+  }
+
+  // Chamado pela PauseScene ao continuar
   public resumeFromPause(): void {
-    this.scene.resume();
     this.musicController.resumeMusic();
-    this.frozen = true;
-    this.hud.countdown(() => this.unfreeze());
+    this.startCountdown();
   }
 
   // "Sair para o menu" da pausa: a partida acaba sem ir para o Game Over
@@ -153,12 +150,7 @@ export default class GameScene extends Phaser.Scene {
       return;
     }
 
-    // Durante a contagem já dá para escolher a direção da largada
     this.movementController.updateDirection();
-    if (this.frozen) {
-      this.snake.drawSnake();
-      return;
-    }
 
     if (this.snake.canMove(delta)) {
       const nextMove = this.snake.nextPosition();
