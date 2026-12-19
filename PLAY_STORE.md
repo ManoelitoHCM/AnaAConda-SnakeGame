@@ -124,3 +124,21 @@ No Play Console: **Criar app** → nome "Ana Conda: Jogo da Cobrinha", portuguê
 3. Mande o **link de participação** aos testadores; cada um aceita e instala pela Play Store.
 4. Com **14 dias seguidos e 12 ou mais testadores**, o Play Console libera **Solicitar acesso à produção**.
 5. Aprovado: crie a versão de produção (pode promover a do teste fechado).
+
+## 9. CI/CD automático no GitHub Actions
+
+O workflow [playstore.yml](.github/workflows/playstore.yml) gera o `.aab`/`.apk` assinado via `npm run android:release` e envia o `.aab` para a Play Store:
+- **Automático:** ao enviar uma tag `v*` (`npm version patch && git push --follow-tags`), publica na faixa `internal`.
+- **Manual:** na aba **Actions → Deploy Play Store → Run workflow**, você escolhe a faixa (`internal`, `alpha`, `beta` ou `production`) e o status (`completed` ou `draft`).
+
+### Secrets necessários no GitHub (`Settings → Secrets and variables → Actions`)
+
+- `FIREBASE_WEB_CONFIG`: já usado pelo workflow do site.
+- `ANDROID_KEYSTORE_BASE64`: conteúdo do seu `.jks` em base64 (no PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\caminho\para\ana-conda-upload.jks")) | Set-Clipboard`).
+- `ANDROID_KEYSTORE_PASSWORD`: senha do arquivo `.jks` (`storePassword`).
+- `ANDROID_KEY_ALIAS`: alias da chave (`keyAlias`, ex.: `upload`).
+- `ANDROID_KEY_PASSWORD`: senha da chave (`keyPassword`).
+- `PLAY_STORE_SERVICE_ACCOUNT`: JSON da conta de serviço do Google Cloud com a API **Google Play Android Developer API** ativada e permissão **Gerenciar versões** no Play Console (em *Usuários e permissões*).
+
+> [!NOTE]
+> A **primeira** versão de um app novo precisa ser enviada manualmente pelo Play Console antes da API aceitar envios automáticos. Enquanto o app ainda estiver em rascunho na loja, use `status: draft` ao rodar manualmente.
