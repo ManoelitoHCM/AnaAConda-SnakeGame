@@ -1,6 +1,6 @@
 import 'phaser';
 import { isMusicOn, setMusicOn } from '../services/ProgressService';
-import { addText, makeClickable } from './theme';
+import { addIconButton, IconButton } from './icons';
 
 // O jogo só tem música (nenhum outro som), então desligar a música é silenciar o som do jogo todo
 const CHANGED = 'music-changed';
@@ -15,6 +15,14 @@ export function toggleMusic(game: Phaser.Game): void {
   game.events.emit(CHANGED);
 }
 
+/** Avisa a tela quando a música liga ou desliga (botão, opções ou tecla M), até ela ser encerrada. */
+export function onMusicChange(scene: Phaser.Scene, callback: () => void): void {
+  scene.game.events.on(CHANGED, callback);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.game.events.off(CHANGED, callback));
+}
+
+export const musicIcon = () => (isMusicOn() ? 'icon-sound-on' : 'icon-sound-off');
+
 // Tecla M em qualquer tela, menos enquanto digita o nome no placar
 export function listenMusicKey(game: Phaser.Game): void {
   window.addEventListener('keydown', (e) => {
@@ -24,13 +32,9 @@ export function listenMusicKey(game: Phaser.Game): void {
   });
 }
 
-/** Botão de texto "MUSICA: SIM / NAO" que liga e desliga a música e acompanha a tecla M. */
-export function addMusicToggle(scene: Phaser.Scene, x: number, y: number): Phaser.GameObjects.Text {
-  const label = () => (isMusicOn() ? 'MUSICA: SIM' : 'MUSICA: NAO');
-  const text = addText(scene, x, y, label(), 16);
-  makeClickable(text, () => toggleMusic(scene.game));
-  const refresh = () => text.setText(label());
-  scene.game.events.on(CHANGED, refresh);
-  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.game.events.off(CHANGED, refresh));
-  return text;
+/** Botão com o ícone de som (alto-falante, ou com um X quando desligado); acompanha a tecla M. */
+export function addMusicButton(scene: Phaser.Scene, x: number, y: number): IconButton {
+  const button = addIconButton(scene, x, y, musicIcon, () => toggleMusic(scene.game));
+  onMusicChange(scene, button.refresh);
+  return button;
 }

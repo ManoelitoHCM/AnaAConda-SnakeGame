@@ -1,13 +1,18 @@
 import 'phaser';
 import { COLORS, uiScale } from './theme';
+import { getControlSide } from '../services/ProgressService';
+import { CONTROLS_CHANGED } from './options';
 
 // Direções da cobra (as mesmas do SnakeController): 0 cima, 1 direita, 2 baixo, 3 esquerda.
 
-/** Parte da largura da tela, a partir da esquerda, que é do analógico. O resto aceita o deslize. */
+/**
+ * Parte da largura da tela, a partir do lado escolhido nas Opções (esquerdo, se nada foi escolhido),
+ * que é do analógico. O resto aceita o deslize.
+ */
 const STICK_ZONE = 0.4;
 
 export function inStickZone(x: number, screenWidth: number): boolean {
-  return x < screenWidth * STICK_ZONE;
+  return getControlSide() === 'left' ? x < screenWidth * STICK_ZONE : x > screenWidth * (1 - STICK_ZONE);
 }
 
 /**
@@ -23,7 +28,7 @@ export function stickDirection(dx: number, dy: number, deadZone: number): number
 const color = (hex: string) => Phaser.Display.Color.HexStringToColor(hex).color;
 
 /**
- * Analógico do celular, no canto inferior esquerdo. Ao tocar no lado esquerdo da tela, ele vai
+ * Analógico do celular, no canto inferior do lado escolhido. Ao tocar nesse lado da tela, ele vai
  * para baixo do dedo; arrastar escolhe a direção (a seta dela acende). Ao soltar, volta ao canto.
  * Avisa a direção segurada pelo onChange, ou null quando o dedo está no centro ou saiu.
  */
@@ -51,6 +56,8 @@ export default class Joystick {
     const input = scene.input;
     const onDown = (p: Phaser.Input.Pointer) => {
       if (this.pointerId !== null || !inStickZone(p.x, scene.scale.width)) return;
+      // Toque num botão da HUD (pause, som) não puxa o analógico
+      if (input.hitTestPointer(p).length > 0) return;
       this.pointerId = p.id;
       // O centro vai para o dedo, sem deixar o analógico sair da tela
       const r = this.radius;
@@ -74,7 +81,13 @@ export default class Joystick {
 
     const onResize = () => this.layout();
     scene.scale.on('resize', onResize);
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off('resize', onResize));
+    // Trocou de lado nas Opções (pela pausa): volta para o canto novo
+    const onSide = () => this.release();
+    scene.game.events.on(CONTROLS_CHANGED, onSide);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      scene.scale.off('resize', onResize);
+      scene.game.events.off(CONTROLS_CHANGED, onSide);
+    });
   }
 
   // Tamanho e lugar de descanso, que dependem da tela
@@ -110,7 +123,9 @@ export default class Joystick {
   private release(): void {
     this.pointerId = null;
     const margin = Math.round(28 * uiScale(this.scene));
-    this.container.setPosition(margin + this.radius, this.scene.scale.height - margin - this.radius);
+    const offset = margin + this.radius;
+    const x = getControlSide() === 'left' ? offset : this.scene.scale.width - offset;
+    this.container.setPosition(x, this.scene.scale.height - offset);
     this.container.setAlpha(0.6);
     this.knob.setPosition(0, 0);
     this.setDirection(null);
