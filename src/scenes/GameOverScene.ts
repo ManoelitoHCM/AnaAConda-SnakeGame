@@ -6,6 +6,8 @@ import Menu from '../ui/Menu';
 import { addBackground, addPanel, addText, COLORS, isTouch, makeClickable, uiScale } from '../ui/theme';
 import { recordScore } from '../services/ProgressService';
 import { onBack } from '../ui/back';
+import { showInterstitialIfDue } from '../services/AdService';
+import { t } from '../i18n';
 
 
 export default class GameOverScene extends Phaser.Scene {
@@ -30,33 +32,33 @@ export default class GameOverScene extends Phaser.Scene {
     this.musicController.playMusic();
 
     addBackground(this, 'bg-dusk');
-    addText(this, width / 2, height * 0.17, 'GAME OVER', 64, COLORS.orange, COLORS.night);
-    addText(this, width / 2, height * 0.17 + 80 * s, `PONTOS: ${this.finalScore}`, 28, COLORS.cream, COLORS.night);
+    addText(this, width / 2, height * 0.17, t('gameOver.title'), 64, COLORS.orange, COLORS.night);
+    addText(this, width / 2, height * 0.17 + 80 * s, t('common.score', { score: this.finalScore }), 28, COLORS.cream, COLORS.night);
 
     // Recorde local: libera cobras novas
     const unlocked = recordScore(this.finalScore);
     if (unlocked.length > 0) {
-      const names = unlocked.map((skin) => skin.name).join(', ');
-      const msg = addText(this, width / 2, height * 0.17 + 125 * s, `NOVA COBRA: ${names}!`, 16, COLORS.sun, COLORS.night);
+      const names = unlocked.map((skin) => t(`skins.${skin.id}`)).join(', ');
+      const msg = addText(this, width / 2, height * 0.17 + 125 * s, t('gameOver.newSkin', { names }), 16, COLORS.sun, COLORS.night);
       this.tweens.add({ targets: msg, scale: 1.1, duration: 400, yoyo: true, repeat: -1 });
     }
 
     // Painel com o campo de nome
     const panelY = height * 0.47;
     addPanel(this, width / 2, panelY, Math.round(560 * s), Math.round(150 * s));
-    const status = addText(this, width / 2, panelY + 40 * s, isTouch() ? '> SALVAR <' : 'ENTER PARA SALVAR', isTouch() ? 16 : 12, COLORS.cream, COLORS.wood);
+    const status = addText(this, width / 2, panelY + 40 * s, t(isTouch() ? 'gameOver.saveTouch' : 'gameOver.save'), isTouch() ? 16 : 12, COLORS.cream, COLORS.wood);
 
     const inputHandler = new PlayerInputHandler(this, width / 2, panelY - 18 * s, Math.round(460 * s), async (name) => {
       inputHandler.disableInput();
-      status.setText('SALVANDO...');
+      status.setText(t('gameOver.saving'));
       try {
         const result = await this.scoreService.saveScore(name, this.finalScore);
         inputHandler.removeInput();
-        status.setText(result === 'saved' ? 'RECORDE SALVO!' : 'SEU RECORDE ANTERIOR É MAIOR');
+        status.setText(t(result === 'saved' ? 'gameOver.saved' : 'gameOver.notRecord'));
         status.setY(panelY);
       } catch (error) {
         console.error('Erro ao salvar o score:', error);
-        status.setText('ERRO AO SALVAR. TENTE DE NOVO.');
+        status.setText(t('gameOver.error'));
         inputHandler.removeInput();
         status.setY(panelY);
       }
@@ -64,16 +66,21 @@ export default class GameOverScene extends Phaser.Scene {
     // Tocar/clicar no texto também salva
     makeClickable(status, () => inputHandler.submit());
 
-    const goTo = (key: string) => {
+    // Ao sair do fim de jogo, o app pode mostrar um anúncio (AdService); o jogo segue quando ele fecha
+    let leaving = false;
+    const goTo = async (key: string) => {
+      if (leaving) return;
+      leaving = true;
       this.musicController.stopMusic();
+      await showInterstitialIfDue();
       this.scene.start(key);
     };
     // Botões sempre clicáveis; pelo teclado funcionam quando o campo de nome não está em foco
     new Menu(
       this,
       [
-        { label: 'JOGAR DE NOVO', action: () => goTo('GameScene') },
-        { label: 'MENU', action: () => goTo('MainScene') },
+        { label: t('gameOver.playAgain'), action: () => goTo('GameScene') },
+        { label: t('gameOver.menu'), action: () => goTo('MainScene') },
       ],
       width / 2,
       height * 0.7,

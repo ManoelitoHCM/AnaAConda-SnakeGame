@@ -1,19 +1,17 @@
 /**
  * Modos de jogo. O escolhido fica salvo no aparelho (ProgressService) e vale para "jogar de novo".
- * (Sem acentos nos textos: na fonte pixel as maiúsculas acentuadas ficam estranhas)
+ * O nome e a explicação de cada modo ficam nos arquivos de idioma (src/i18n), em modes.<id>.
  */
 export type GameModeId = 'classic' | 'wrap' | 'portals';
 
 export interface GameMode {
   id: GameModeId;
-  name: string; // texto do botão
-  description: string; // explicação na tela de modos
 }
 
 export const GAME_MODES: GameMode[] = [
-  { id: 'classic', name: 'CLASSICO', description: 'BATEU NA CERCA, ACABOU' },
-  { id: 'wrap', name: 'SEM CERCA', description: 'SAI DE UM LADO E VOLTA PELO OUTRO' },
-  { id: 'portals', name: 'PORTAIS', description: 'ENTRA NUM PORTAL E SAI NO DA MESMA COR' },
+  { id: 'classic' },
+  { id: 'wrap' },
+  { id: 'portals' },
 ];
 
 // Portais: pares da mesma cor. Posição em fração do mapa, longe da cerca e da linha onde a cobra começa.

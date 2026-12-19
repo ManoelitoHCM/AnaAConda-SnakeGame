@@ -1,0 +1,126 @@
+{
+  "language": { "toggle": "IDIOMA: PT" },
+  "common": {
+    "loadingPct": "CARREGANDO {pct}%",
+    "loading": "CARREGANDO...",
+    "subtitle": "O JOGO",
+    "back": "ESC - VOLTAR",
+    "backTouch": "< VOLTAR",
+    "score": "PONTOS: {score}"
+  },
+  "menu": {
+    "start": "INICIAR JOGO",
+    "skins": "ESCOLHA SUA COBRA",
+    "guide": "COMO JOGAR",
+    "scoreboard": "PLACAR",
+    "options": "OPCOES",
+    "credits": "CREDITOS",
+    "best": "RECORDE: {score}"
+  },
+  "options": { "title": "OPCOES" },
+  "music": {
+    "on": "MUSICA: LIGADA",
+    "off": "MUSICA: DESLIGADA",
+    "hint": "ATALHO: TECLA M",
+    "hintTouch": "TAMBEM NO ICONE DE SOM DA PARTIDA"
+  },
+  "controls": {
+    "left": "CONTROLE: ESQUERDA",
+    "right": "CONTROLE: DIREITA",
+    "hint": "LADO DO ANALOGICO NO CELULAR E TABLET",
+    "hintTouch": "LADO DO ANALOGICO. NO OUTRO, DESLIZE"
+  },
+  "modes": {
+    "title": "ESCOLHA O MODO",
+    "classic": { "name": "CLASSICO", "description": "BATEU NA CERCA, ACABOU" },
+    "wrap": { "name": "SEM CERCA", "description": "SAI DE UM LADO E VOLTA PELO OUTRO" },
+    "portals": { "name": "PORTAIS", "description": "ENTRA NUM PORTAL E SAI NO DA MESMA COR" }
+  },
+  "countdown": { "go": "VAI!" },
+  "pause": {
+    "title": "PAUSE",
+    "resume": "ESC - CONTINUAR",
+    "continue": "CONTINUAR",
+    "quit": "SAIR PARA O MENU",
+    "quitHint": "A PARTIDA NAO SERA SALVA"
+  },
+  "continue": {
+    "title": "CONTINUAR?",
+    "watch": "VER VIDEO E CONTINUAR",
+    "skip": "NAO, OBRIGADO",
+    "note": "UMA VEZ POR PARTIDA",
+    "failed": "VIDEO INDISPONIVEL"
+  },
+  "gameOver": {
+    "title": "GAME OVER",
+    "newSkin": "NOVA COBRA: {names}!",
+    "save": "ENTER PARA SALVAR",
+    "saveTouch": "> SALVAR <",
+    "saving": "SALVANDO...",
+    "saved": "RECORDE SALVO!",
+    "notRecord": "SEU RECORDE ANTERIOR É MAIOR",
+    "error": "ERRO AO SALVAR. TENTE DE NOVO.",
+    "playAgain": "JOGAR DE NOVO",
+    "menu": "MENU",
+    "namePlaceholder": "SEU NOME",
+    "nameInvalid": "Use até 20 caracteres: letras sem acento, números ou hífen."
+  },
+  "guide": {
+    "title": "COMO JOGAR",
+    "moveTouchLeft": "MOVER: ANALOGICO NA ESQUERDA OU DESLIZE",
+    "moveTouchRight": "MOVER: ANALOGICO NA DIREITA OU DESLIZE",
+    "buttonsTouch": "PAUSE E SOM: ICONES NO CANTO. LADO: OPCOES",
+    "moveKeys": "MOVER: SETAS OU W A S D",
+    "keys": "PAUSAR: ESC   MUSICA: M",
+    "fruits": "FRUTAS (APARECEM CONFORME VOCE PONTUA)",
+    "apple": "MACA",
+    "appleDescription": "+1 PONTO E A COBRA CRESCE",
+    "trap": "{name} (ARMADILHA)",
+    "unlockAt": "A PARTIR DE {score} PONTOS",
+    "fromStart": "DESDE O INICIO"
+  },
+  "powerUps": {
+    "double": { "name": "CARAMBOLA", "description": "PONTOS EM DOBRO POR 8S", "label": "PONTOS x2!" },
+    "fast": { "name": "PIMENTA", "description": "VELOZ, MAS PONTOS x1,5 POR 5S", "label": "PIMENTA! PONTOS x1,5" },
+    "shrink": { "name": "KIWI", "description": "ENCOLHE 3 PARTES DA COBRA", "label": "ENCOLHEU!" },
+    "ghost": { "name": "UVA", "description": "ATRAVESSA O CORPO POR 5S", "label": "FANTASMA!" },
+    "reverse": { "name": "FRUTA PODRE", "description": "CONTROLES INVERTIDOS POR 4S", "label": "CONTROLES INVERTIDOS!" },
+    "slow": { "name": "MIRTILO", "description": "COBRA MAIS LENTA POR 6S", "label": "DEVAGAR!" }
+  },
+  "skins": {
+    "title": "ESCOLHA SUA COBRA",
+    "current": "COBRA ATUAL",
+    "unlocked": "LIBERADA",
+    "locked": "FAÇA {score} PONTOS PARA LIBERAR\nSEU RECORDE: {best}",
+    "choose": "ENTER - ESCOLHER",
+    "chooseTouch": "> ESCOLHER <",
+    "ana": "ANA",
+    "coral": "CORAL",
+    "piton": "PITON",
+    "naja": "NAJA",
+    "albina": "ALBINA"
+  },
+  "scoreboard": { "title": "PLACAR", "empty": "NENHUM RECORDE AINDA" },
+  "credits": {
+    "title": "CREDITOS",
+    "privacy": "Política de privacidade",
+    "adPrivacy": "Privacidade dos anúncios",
+    "privacyPage": "privacidade.html",
+    "lines": "Desenvolvido por: Manoelito Holanda\nFerramentas: Phaser, TypeScript, Tiled\nMúsica: Referências do Pixabay\nFonte: Press Start 2P (SIL OFL)\nInspiração: jogo da cobrinha do Nokia\nAgradecimentos: terapeuta, família e amigos"
+  },
+  "cover": {
+    "title": "Ana Conda: jogo da cobrinha online grátis",
+    "rotate": "GIRE O CELULAR<br>PARA JOGAR",
+    "lead": "O jogo da cobrinha com frutas especiais, cobras para liberar e ranking online. Grátis, no navegador do computador ou do celular.",
+    "play": "Jogar",
+    "howTitle": "Como jogar",
+    "how": "<li>Mova a Ana com as setas ou W A S D. No celular, use o analógico (no canto esquerdo ou direito, você escolhe nas Opções) ou deslize o dedo na tela.</li><li>Cada maçã vale 1 ponto e faz a cobra crescer. As maçãs piscam e somem depois de um tempo.</li><li>A cada maçã a cobra fica um pouco mais rápida, até o limite na maçã 100. Nos níveis mais altos aparecem duas maçãs.</li><li>Três modos: Clássico (bater na cerca encerra a partida), Sem cerca (sai de um lado e volta pelo outro) e Portais (entra num portal e sai no da mesma cor).</li><li>Bater no próprio corpo encerra a partida. Pause com Esc ou no botão de pausa. A música liga e desliga no ícone de som, nas Opções ou na tecla M.</li>",
+    "fruitsTitle": "Frutas especiais",
+    "fruits": "<li>Carambola, desde o início: pontos em dobro por 8 segundos.</li><li>Pimenta, a partir de 8 pontos: mais veloz, mas os pontos valem 1,5 por 5 segundos.</li><li>Kiwi, a partir de 18: a cobra encolhe 3 partes.</li><li>Uva, a partir de 25: atravessa o próprio corpo por 5 segundos.</li><li>Fruta podre, a partir de 30: controles invertidos por 4 segundos.</li><li>Mirtilo, a partir de 45: a cobra fica mais lenta por 6 segundos.</li>",
+    "skinsTitle": "Cobras para escolher",
+    "skins": "A Ana está liberada desde o começo. Coral, Píton, Naja e Albina chegam quando o seu recorde atinge 10, 25, 50 e 80 pontos.",
+    "rankingTitle": "Ranking online",
+    "ranking": "Os 10 maiores recordes ficam no placar, com o apelido que você escolher (letras, números e hífen).",
+    "footer": "Feito por Manoelito Holanda com Phaser e TypeScript. Músicas do Pixabay. <a href=\"https://github.com/ManoelitoHCM/AnaAConda-SnakeGame\">Código no GitHub</a>. <a href=\"/privacidade.html\">Política de privacidade</a>."
+  }
+}

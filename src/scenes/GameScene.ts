@@ -5,10 +5,11 @@ import AppleController from '../entities/AppleController';
 import MusicController from '../entities/MusicController';
 import MovementController from '../entities/MovementController';
 import PowerUpManager from '../entities/PowerUpManager';
-import { fadeIn, isPortraitTouch, isTouch } from '../ui/theme';
+import { isPortraitTouch, isTouch } from '../ui/theme';
 import { getSelectedMode, getSelectedSkin } from '../services/ProgressService';
 import { skinTextureKey } from '../game/skins';
 import { onBack } from '../ui/back';
+import { canOfferContinue, recordGameOver } from '../services/AdService';
 
 // Velocidade da cobra em casas por milissegundo: 0,01 é um passo a cada 100 ms.
 // Sobe um pouco a cada maçã, em linha reta, até chegar a MAX_SPEED na maçã número APPLES_TO_MAX_SPEED.
@@ -19,6 +20,10 @@ const APPLES_TO_MAX_SPEED = 100;
 // No celular (tela de toque, no app ou no navegador), 15% mais devagar: o analógico e o deslizar
 // são menos precisos que o teclado.
 const TOUCH_SPEED_FACTOR = 0.85;
+// Continuar depois do vídeo premiado: a cobra espera um pouco antes de andar e fica uns segundos
+// piscando, sem bater no próprio corpo
+const REVIVE_HOLD_MS = 1200;
+const REVIVE_SHIELD_MS = 3000;
 
 export default class GameScene extends Phaser.Scene {
   private snake: Snake;
@@ -32,6 +37,8 @@ export default class GameScene extends Phaser.Scene {
   private pauseKey: Phaser.Input.Keyboard.Key;
   private isHighSpeedMusicPlaying: boolean = false;
   private speedFactor: number = 1;
+  private continued = false; // já usou o "continuar" nesta partida
+  private holdMs = 0; // tempo parada depois de continuar
 
   constructor() {
     super('GameScene');
@@ -41,6 +48,8 @@ export default class GameScene extends Phaser.Scene {
     this.score = 0;
     this.applesEaten = 0;
     this.isHighSpeedMusicPlaying = false;
+    this.continued = false;
+    this.holdMs = 0;
     this.speedFactor = isTouch() ? TOUCH_SPEED_FACTOR : 1;
     const skinKey = skinTextureKey(getSelectedSkin().id);
     this.registry.set('score', 0);
@@ -48,7 +57,6 @@ export default class GameScene extends Phaser.Scene {
     this.gameMap = new GameMap(this, 'map', 'tile_set', 'tile_set', getSelectedMode().id);
     this.cameras.main.setBackgroundColor('#173d1e');
     this.gameMap.fitCamera(this.cameras.main);
-    fadeIn(this);
 
     // Começa no meio do mapa, indo para a direita
     const startX = Math.floor(this.gameMap.widthInTiles / 2);
@@ -152,10 +160,21 @@ export default class GameScene extends Phaser.Scene {
 
     this.movementController.updateDirection();
 
+    // Depois de continuar: dá tempo de ver onde a cobra está e de escolher a direção
+    if (this.holdMs > 0) {
+      this.holdMs -= delta;
+      this.snake.drawSnake();
+      return;
+    }
+
     if (this.snake.canMove(delta)) {
       const nextMove = this.snake.nextPosition();
       if (this.gameMap.isOutOfBounds(nextMove.x, nextMove.y) || this.snake.checkSelfCollision(nextMove.x, nextMove.y)) {
-        this.gameOver();
+        if (!this.continued && canOfferContinue(Math.floor(this.score))) {
+          this.offerContinue();
+        } else {
+          this.gameOver();
+        }
         return;
       }
 
@@ -185,7 +204,32 @@ export default class GameScene extends Phaser.Scene {
     this.snake.drawSnake();
   }
 
+  // Bateu: pergunta se quer ver um vídeo para continuar (ContinueScene), uma vez por partida
+  private offerContinue(): void {
+    this.continued = true;
+    this.movementController.stickDirection = null;
+    this.scene.pause();
+    this.musicController.pauseMusic();
+    this.scene.launch('ContinueScene');
+  }
+
+  /** Viu o vídeo até o fim: a cobra volta pela cauda, com a mesma pontuação. */
+  public revive(): void {
+    this.snake.reverse();
+    this.snake.shielded = true;
+    this.holdMs = REVIVE_HOLD_MS;
+    this.time.delayedCall(REVIVE_HOLD_MS + REVIVE_SHIELD_MS, () => (this.snake.shielded = false));
+    this.musicController.resumeMusic();
+    this.scene.resume();
+  }
+
+  /** Não quis continuar (ou o vídeo não terminou): a partida acaba como sempre. */
+  public endGame(): void {
+    this.gameOver();
+  }
+
   private gameOver(): void {
+    recordGameOver(); // conta a partida para a regra dos anúncios
     this.musicController.stopMusic();
     this.input.keyboard.removeAllListeners();
     this.scene.start('GameOverScene', { score: Math.floor(this.score) });

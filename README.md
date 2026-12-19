@@ -19,6 +19,8 @@ Neste jogo, você controla **Ana**, a cobra, e precisa coletar maçãs mágicas 
 - **Pausa e retomar**: Pause o jogo pressionando **ESC** e retome pressionando novamente.
 - **Tela de Game Over e Scoreboard**: Após uma colisão, a tela de "Game Over" é exibida, com a possibilidade de reiniciar o jogo. O placar permite a visualização dos melhores resultados.
 - **Timer de maçãs**: As maçãs têm um tempo de vida limitado e começam a piscar antes de desaparecer.
+- **Português e inglês**: o jogo abre no idioma do aparelho e troca no canto do menu. Os textos ficam em `src/i18n/`; `npm test` confere se as duas línguas têm os mesmos textos.
+- **Continuar a partida** (só no app Android): ao bater, com 5 pontos ou mais, dá para ver um vídeo e seguir jogando, uma vez por partida.
 
 ## Como Jogar
 

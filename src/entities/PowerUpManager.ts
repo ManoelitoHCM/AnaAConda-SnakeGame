@@ -8,6 +8,7 @@ import {
   SHRINK_AMOUNT, SPAWN_MAX_MS, SPAWN_MIN_MS, SPEED,
 } from '../game/powerUps';
 import { addText } from '../ui/theme';
+import { t } from '../i18n';
 
 interface Fruit {
   powerUp: PowerUp;
@@ -180,7 +181,7 @@ export default class PowerUpManager {
 
   private showLabel(powerUp: PowerUp, x: number, y: number): void {
     const color = powerUp.trap ? '#ff9d5c' : '#fff3b0';
-    const label = addText(this.scene, x, y - TILE, powerUp.label, 16, color).setDepth(20);
+    const label = addText(this.scene, x, y - TILE, t(`powerUps.${powerUp.id}.label`), 16, color).setDepth(20);
     // Texto fica legível mesmo com o zoom do mapa
     label.setScale(1 / this.scene.cameras.main.zoom);
     this.scene.tweens.add({ targets: label, y: y - TILE * 3, alpha: 0, duration: 1400, onComplete: () => label.destroy() });

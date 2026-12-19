@@ -5,6 +5,7 @@ import { onBack } from '../ui/back';
 import { onMusicChange } from '../ui/musicToggle';
 import { optionItems } from '../ui/options';
 import type GameScene from './GameScene';
+import { t } from '../i18n';
 
 /** Menu da pausa: continuar, as mesmas opções da tela de Opções e sair para o menu. */
 export default class PauseScene extends Phaser.Scene {
@@ -35,8 +36,8 @@ export default class PauseScene extends Phaser.Scene {
     };
 
     const options = optionItems(this.game);
-    const items = [{ label: 'CONTINUAR', action: resume }, ...options, { label: 'SAIR PARA O MENU', action: quit }];
-    const hints = ['', ...options.map((o) => o.hint), 'A PARTIDA NAO SERA SALVA'];
+    const items = [{ label: t('pause.continue'), action: resume }, ...options, { label: t('pause.quit'), action: quit }];
+    const hints = ['', ...options.map((o) => o.hint), t('pause.quitHint')];
 
     // Quadro do tamanho do conteúdo: título, pontos, botões e a linha de ajuda
     const buttonH = Math.round(64 * s);
@@ -49,8 +50,8 @@ export default class PauseScene extends Phaser.Scene {
     const top = height / 2 - panelH / 2;
     const panel = addPanel(this, cx, height / 2, panelW, panelH);
 
-    addText(this, cx, top + pad, 'PAUSADO', 32, COLORS.sun, COLORS.wood).setOrigin(0.5, 0);
-    addText(this, cx, top + pad + Math.round(56 * s), `PONTOS: ${this.registry.get('score') ?? 0}`, 12, COLORS.cream, COLORS.wood).setOrigin(0.5, 0);
+    addText(this, cx, top + pad, t('pause.title'), 32, COLORS.sun, COLORS.wood).setOrigin(0.5, 0);
+    addText(this, cx, top + pad + Math.round(56 * s), t('common.score', { score: this.registry.get('score') ?? 0 }), 12, COLORS.cream, COLORS.wood).setOrigin(0.5, 0);
 
     const hint = addText(this, cx, 0, '', 8, COLORS.cream, COLORS.wood).setAlpha(0.85);
     const menu = new Menu(this, items, cx, top + pad + titleH + buttonH / 2, {
@@ -66,7 +67,7 @@ export default class PauseScene extends Phaser.Scene {
 
     // ESC e o voltar do Android continuam a partida
     onBack(this, resume, { once: true });
-    if (!isTouch()) addText(this, cx, top + panelH + Math.round(24 * s), 'ESC - CONTINUAR', 12);
+    if (!isTouch()) addText(this, cx, top + panelH + Math.round(24 * s), t('pause.resume'), 12);
     relayoutOnResize(this);
   }
 }

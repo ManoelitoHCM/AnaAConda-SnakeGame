@@ -2,6 +2,7 @@ import 'phaser';
 import ScoreService from '../services/ScoreService';
 import { addBackground, addPanel, addText, COLORS, isTouch, makeClickable, relayoutOnResize, uiScale } from '../ui/theme';
 import { onBack } from '../ui/back';
+import { t } from '../i18n';
 
 export default class ScoreBoardScene extends Phaser.Scene {
   private scoreService: ScoreService;
@@ -22,11 +23,11 @@ export default class ScoreBoardScene extends Phaser.Scene {
     const panelH = Math.round(560 * s);
     const top = height / 2 - panelH / 2;
     addPanel(this, width / 2, height / 2, panelW, panelH);
-    addText(this, width / 2, top + 60 * s, 'PLACAR', 32, COLORS.sun, COLORS.wood);
+    addText(this, width / 2, top + 60 * s, t('scoreboard.title'), 32, COLORS.sun, COLORS.wood);
 
-    const loading = addText(this, width / 2, height / 2, 'CARREGANDO...', 16, COLORS.cream, COLORS.wood);
+    const loading = addText(this, width / 2, height / 2, t('common.loading'), 16, COLORS.cream, COLORS.wood);
     const back = () => this.scene.start('MainScene');
-    makeClickable(addText(this, width / 2, height - 30 * s, isTouch() ? '< VOLTAR' : 'ESC - VOLTAR', 16), back);
+    makeClickable(addText(this, width / 2, height - 30 * s, t(isTouch() ? 'common.backTouch' : 'common.back'), 16), back);
     onBack(this, back);
     relayoutOnResize(this);
 
@@ -35,7 +36,7 @@ export default class ScoreBoardScene extends Phaser.Scene {
     loading.destroy();
 
     if (scores.length === 0) {
-      addText(this, width / 2, height / 2, 'NENHUM RECORDE AINDA', 16, COLORS.cream, COLORS.wood);
+      addText(this, width / 2, height / 2, t('scoreboard.empty'), 16, COLORS.cream, COLORS.wood);
       return;
     }
 

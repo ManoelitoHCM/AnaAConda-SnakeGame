@@ -1,6 +1,7 @@
 import 'phaser';
 import { addText, COLORS, isPortraitTouch } from '../ui/theme';
 import type GameScene from './GameScene';
+import { t } from '../i18n';
 
 // Cada número fica 0,7 s na tela; o "VAI!" aparece com a cobra já andando e some em seguida
 const STEP_MS = 700;
@@ -63,7 +64,7 @@ export default class CountdownScene extends Phaser.Scene {
     this.gameResumed = true;
     this.scene.resume('GameScene');
     this.overlay.setVisible(false);
-    this.show('VAI!');
+    this.show(t('countdown.go'));
     this.tweens.add({ targets: this.label, alpha: 0, delay: 150, duration: GO_MS, onComplete: () => this.scene.stop() });
   }
 
