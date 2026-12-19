@@ -28,7 +28,9 @@ export default class GuideScene extends Phaser.Scene {
 
     addBackground(this, 'bg-day');
     this.add.rectangle(cx, cy, width, height, 0x0a141e, 0.45);
-    addPanel(this, cx, cy, Math.round(1120 * s), Math.round(620 * s));
+    // No celular a letra não diminui junto com a tela: o quadro usa a largura que sobra dos lados
+    const panelW = Math.round(Math.max(1120 * s, Math.min(width * 0.94, 1440 * s)));
+    addPanel(this, cx, cy, panelW, Math.round(620 * s));
     addText(this, cx, cy - 265 * s, t('guide.title'), 28, COLORS.sun, COLORS.wood);
 
     // Controles: mostra os do aparelho em uso.
@@ -54,21 +56,26 @@ export default class GuideScene extends Phaser.Scene {
     // Duas colunas: 4 à esquerda, 3 à direita
     const icon = Math.round(44 * s);
     const rowH = 82 * s;
-    const colWidth = 520 * s;
+    const colGap = 20 * s;
+    const colWidth = (panelW - 80 * s - colGap) / 2;
+    let nextY = 0; // primeira posição livre na coluna
     rows.forEach((row, i) => {
       const col = i < 4 ? 0 : 1;
-      const x = cx - 520 * s + col * 540 * s;
-      const y = cy - 60 * s + (i % 4) * rowH;
+      const x = cx - panelW / 2 + 40 * s + col * (colWidth + colGap);
+      // Linhas alinhadas entre as colunas; se a descrição de cima quebrou em mais linhas, desce
+      const gridY = cy - 60 * s + (i % 4) * rowH;
+      const y = i % 4 === 0 ? gridY : Math.max(gridY, nextY);
 
       this.add.image(x + icon / 2, y, row.texture, row.frame).setDisplaySize(icon, icon);
       const textX = x + icon + 16 * s;
       addText(this, textX, y - 14 * s, row.name, 12, row.trap ? COLORS.orange : COLORS.sun, COLORS.wood).setOrigin(0, 0.5);
-      addText(this, textX, y + 4 * s, row.description, 8, COLORS.cream, COLORS.wood)
+      const description = addText(this, textX, y, row.description, 8, COLORS.cream, COLORS.wood)
         .setFontSize(s >= 0.8 ? 12 : 8) // texto corrido: tamanho menor que o padrão da escala
         .setOrigin(0, 0)
         .setAlign('left')
-        .setLineSpacing(6)
+        .setLineSpacing(s >= 0.8 ? 6 : 2)
         .setWordWrapWidth(colWidth - icon - 16 * s);
+      nextY = description.y + description.height + 24 * s;
     });
 
     const back = () => this.scene.start('MainScene');
