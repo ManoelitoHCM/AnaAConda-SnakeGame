@@ -1,7 +1,7 @@
 import 'phaser';
 import Menu from '../ui/Menu';
-import { addBackground, addText, COLORS, isTouch, makeClickable, relayoutOnResize, uiScale, withBackdrop } from '../ui/theme';
-import { onBack } from '../ui/back';
+import { addBackground, addText, COLORS, relayoutOnResize, uiScale, withBackdrop } from '../ui/theme';
+import { addBackToMenu } from '../ui/back';
 import { onMusicChange } from '../ui/musicToggle';
 import { optionItems } from '../ui/options';
 import { t } from '../i18n';
@@ -27,9 +27,7 @@ export default class OptionsScene extends Phaser.Scene {
     hint.setY(menu.bottom + Math.round(40 * s));
     onMusicChange(this, () => menu.refresh());
 
-    const back = () => this.scene.start('MainScene');
-    makeClickable(addText(this, width / 2, height - 30 * s, t(isTouch() ? 'common.backTouch' : 'common.back'), 16), back);
-    onBack(this, back);
+    addBackToMenu(this);
     relayoutOnResize(this);
   }
 }

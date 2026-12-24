@@ -1,8 +1,8 @@
 import 'phaser';
 import { POWER_UPS } from '../game/powerUps';
-import { skinTextureKey } from '../game/skins';
-import { addBackground, addPanel, addText, COLORS, isTouch, makeClickable, relayoutOnResize, uiScale } from '../ui/theme';
-import { onBack } from '../ui/back';
+import { APPLE_FRAME, skinTextureKey } from '../game/skins';
+import { addBackground, addPanel, addText, COLORS, isTouch, relayoutOnResize, uiScale } from '../ui/theme';
+import { addBackToMenu } from '../ui/back';
 import { getControlSide } from '../services/ProgressService';
 import { t } from '../i18n';
 
@@ -43,7 +43,7 @@ export default class GuideScene extends Phaser.Scene {
     addText(this, cx, cy - 115 * s, t('guide.fruits'), 12, COLORS.sun, COLORS.wood);
 
     const rows: GuideRow[] = [
-      { texture: skinTextureKey('ana'), frame: 15, name: t('guide.apple'), description: t('guide.appleDescription'), trap: false },
+      { texture: skinTextureKey('ana'), frame: APPLE_FRAME, name: t('guide.apple'), description: t('guide.appleDescription'), trap: false },
       ...POWER_UPS.map((p) => ({
         texture: 'fruits',
         frame: p.frame,
@@ -78,9 +78,7 @@ export default class GuideScene extends Phaser.Scene {
       nextY = description.y + description.height + 24 * s;
     });
 
-    const back = () => this.scene.start('MainScene');
-    makeClickable(addText(this, cx, height - 30 * s, t(isTouch() ? 'common.backTouch' : 'common.back'), 16), back);
-    onBack(this, back);
+    addBackToMenu(this);
     relayoutOnResize(this);
   }
 }

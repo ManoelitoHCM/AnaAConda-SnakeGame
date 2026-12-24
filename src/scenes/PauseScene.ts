@@ -1,5 +1,5 @@
 import 'phaser';
-import Menu from '../ui/Menu';
+import Menu, { BUTTON_GAP, BUTTON_H } from '../ui/Menu';
 import { addPanel, addText, COLORS, isTouch, relayoutOnResize, uiScale } from '../ui/theme';
 import { onBack } from '../ui/back';
 import { onMusicChange } from '../ui/musicToggle';
@@ -40,8 +40,8 @@ export default class PauseScene extends Phaser.Scene {
     const hints = ['', ...options.map((o) => o.hint), t('pause.quitHint')];
 
     // Quadro do tamanho do conteúdo: título, pontos, botões e a linha de ajuda
-    const buttonH = Math.round(64 * s);
-    const step = buttonH + Math.round(14 * s);
+    const buttonH = Math.round(BUTTON_H * s);
+    const step = buttonH + Math.round(BUTTON_GAP * s);
     const titleH = Math.round(96 * s);
     const hintH = Math.round(44 * s);
     const pad = Math.round(Math.max(28, 36 * s));
@@ -66,7 +66,7 @@ export default class PauseScene extends Phaser.Scene {
     this.tweens.add({ targets: panel, scaleX: { from: 0.94, to: 1 }, scaleY: { from: 0.94, to: 1 }, duration: 160, ease: 'Back.Out' });
 
     // ESC e o voltar do Android continuam a partida
-    onBack(this, resume, { once: true });
+    onBack(this, resume);
     if (!isTouch()) addText(this, cx, top + panelH + Math.round(24 * s), t('pause.resume'), 12);
     relayoutOnResize(this);
   }

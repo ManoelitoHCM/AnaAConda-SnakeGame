@@ -6,25 +6,18 @@ import { addMusicButton } from '../ui/musicToggle';
 import { getBestScore } from '../services/ProgressService';
 import { t, toggleLang } from '../i18n';
 
-
 export default class MainScene extends Phaser.Scene {
-  private static musicController: MusicController | null = null;
-
   constructor() {
     super('MainScene');
-  }
-
-  // A tela de modos começa a partida e desliga a música do menu
-  public static stopMenuMusic(): void {
-    MainScene.musicController?.stopMusic();
   }
 
   create(): void {
     const { width, height } = this.scale;
     addBackground(this, 'bg-day');
     const s = uiScale(this);
-    addText(this, width / 2, height * 0.14, 'ANA CONDA', 64, COLORS.sun);
-    const subtitle = addText(this, width / 2, height * 0.14 + 64 * s, t('common.subtitle'), 24);
+    const titleY = Math.min(height * 0.14, height - 560 * s); // em telas muito baixas, sobe para os botões caberem
+    addText(this, width / 2, titleY, 'ANA CONDA', 64, COLORS.sun);
+    const subtitle = addText(this, width / 2, titleY + 64 * s, t('common.subtitle'), 24);
     const margin = Math.round(16 * s);
     // Som no canto, como na partida
     const music = addMusicButton(this, 0, 0);
@@ -41,13 +34,8 @@ export default class MainScene extends Phaser.Scene {
       addText(this, margin + 4, margin + language.height, t('menu.best', { score: best }), 12, COLORS.sun).setOrigin(0, 0);
     }
 
-    // Verificar se a música já está tocando para evitar duplicatas
-    if (!MainScene.musicController) {
-      MainScene.musicController = new MusicController(this, 'menuMusic');
-      MainScene.musicController.playMusic();
-    } else if (!MainScene.musicController.isPlaying()) {
-      MainScene.musicController.playMusic();
-    }
+    // Toca em todas as telas do menu (a escolha de modo desliga); se já está tocando, segue de onde está
+    new MusicController(this, 'menuMusic').playMusic();
 
     new Menu(
       this,

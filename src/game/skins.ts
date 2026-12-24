@@ -23,3 +23,6 @@ export const SKINS: Skin[] = [
 ];
 
 export const skinTextureKey = (id: string) => `snake-${id}`;
+
+// A maçã fica na folha de cada cobra
+export const APPLE_FRAME = 15;

@@ -1,5 +1,5 @@
 import 'phaser';
-import { COLORS, uiScale } from './theme';
+import { colorNumber, COLORS, onTap, uiScale } from './theme';
 
 // Ícones em pixel art, desenhados aqui mesmo (cada # é um pixel). Saem brancos e ganham cor
 // com setTint, igual ao texto dos botões: creme no normal, madeira escura no botão marcado.
@@ -86,8 +86,6 @@ export function iconScale(scene: Phaser.Scene, base = 30): number {
   return Math.max(2, Math.round((base * uiScale(scene)) / ICON_HEIGHT));
 }
 
-export const tint = (hex: string) => Phaser.Display.Color.HexStringToColor(hex).color;
-
 export interface IconButton {
   container: Phaser.GameObjects.Container;
   size: number;
@@ -102,26 +100,29 @@ export function addIconButton(scene: Phaser.Scene, x: number, y: number, icon: (
   const size = Math.max(44, Math.round(64 * uiScale(scene)));
   const normal = scene.add.nineslice(0, 0, 'ui-button', undefined, size, size, 16, 16, 16, 16);
   const hover = scene.add.nineslice(0, 0, 'ui-button-hover', undefined, size, size, 16, 16, 16, 16).setVisible(false);
+  const scale = Math.min(iconScale(scene), Math.floor((size * 0.6) / ICON_HEIGHT));
   const image = scene.add
     .image(0, 1, icon())
-    .setScale(Math.min(iconScale(scene), Math.floor((size * 0.6) / ICON_HEIGHT)))
-    .setTint(tint(COLORS.cream));
+    .setScale(scale)
+    .setTint(colorNumber(COLORS.cream));
   const container = scene.add.container(x, y, [normal, hover, image]);
 
   const highlight = (on: boolean) => {
     hover.setVisible(on);
     normal.setAlpha(on ? 0.001 : 1); // continua clicável
-    image.setTint(tint(on ? COLORS.woodDark : COLORS.cream));
+    image.setTint(colorNumber(on ? COLORS.woodDark : COLORS.cream));
   };
   normal.setInteractive({ cursor: 'pointer' });
   normal.on('pointerover', () => highlight(true));
   normal.on('pointerout', () => highlight(false));
   normal.on('pointerdown', () => {
-    scene.tweens.killTweensOf(container);
-    container.setScale(1);
-    scene.tweens.add({ targets: container, scale: 0.88, duration: 70, yoyo: true });
+    // Encolhe só o que aparece: o `normal`, que recebe o toque, fica inteiro (senão o toque na beirada se perde)
+    scene.tweens.killTweensOf([hover, image]);
+    hover.setScale(1);
+    image.setScale(scale);
+    scene.tweens.add({ targets: [hover, image], scaleX: '*=0.88', scaleY: '*=0.88', duration: 70, yoyo: true });
   });
-  normal.on('pointerup', () => {
+  onTap(normal, () => {
     action();
     // No toque não existe "sair de cima": tira o destaque logo depois
     if (scene.input.activePointer.wasTouch) highlight(false);

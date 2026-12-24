@@ -1,6 +1,6 @@
 import 'phaser';
-import { COLORS, fontSize, FONT, uiScale } from './theme';
-import { iconScale, tint } from './icons';
+import { colorNumber, COLORS, fontSize, FONT, uiScale } from './theme';
+import { iconScale } from './icons';
 
 export interface MenuItem {
   /** Texto fixo, ou lido de novo a cada refresh (botões que alternam um valor). */
@@ -22,6 +22,13 @@ interface Button {
   y: number;
 }
 
+// Altura do botão e espaço até o próximo, na tela de 1280x720 (a pausa usa para calcular o quadro)
+export const BUTTON_H = 64;
+export const BUTTON_GAP = 14;
+
+// Logo que a tela abre, o segundo toque de um toque duplo (ou o dedo que ainda jogava) não aciona um botão
+const IGNORE_TOUCH_MS = 300;
+
 const labelOf = (item: MenuItem) => (typeof item.label === 'function' ? item.label() : item.label);
 
 /**
@@ -34,11 +41,11 @@ export default class Menu {
   private items: MenuItem[];
   private buttons: Button[] = [];
   private selected = 0;
-  private keyboardEnabled = true;
   private done = false; // evita disparar duas ações (ex.: Enter + clique)
   private onSelect?: (index: number) => void;
   private x: number;
   private iconGap: number;
+  private openedAt = performance.now();
   /** Borda de baixo do último botão, para posicionar o que vem embaixo. */
   readonly bottom: number;
 
@@ -56,8 +63,8 @@ export default class Menu {
     this.x = x;
 
     const s = uiScale(scene);
-    const height = Math.round(64 * s);
-    const gap = Math.round(14 * s);
+    const height = Math.round(BUTTON_H * s);
+    const gap = Math.round(BUTTON_GAP * s);
     const iconW = items.some((i) => i.icon) ? 14 * iconScale(scene, 26) : 0;
     this.iconGap = Math.round(16 * s);
 
@@ -84,11 +91,15 @@ export default class Menu {
         ? scene.add.image(x, by + 1, item.icon()).setScale(iconScale(scene, 26)).setDepth(1)
         : undefined;
 
-      normal.setInteractive({ cursor: 'pointer' });
+      normal.setInteractive({
+        cursor: 'pointer',
+        hitArea: new Phaser.Geom.Rectangle(0, -gap / 2, width, height + gap),
+        hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+      });
       normal.on('pointerover', () => this.select(i));
       normal.on('pointerdown', () => {
         this.select(i);
-        this.run(i);
+        if (performance.now() - this.openedAt >= IGNORE_TOUCH_MS) this.run(i);
       });
 
       this.buttons.push({ normal, hover, text, icon, y: by });
@@ -102,10 +113,6 @@ export default class Menu {
     const onKey = (event: KeyboardEvent) => this.handleKey(event);
     window.addEventListener('keydown', onKey);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('keydown', onKey));
-  }
-
-  setKeyboardEnabled(enabled: boolean): void {
-    this.keyboardEnabled = enabled;
   }
 
   /** Relê textos e ícones (depois de alternar um valor, ou quando ele muda por fora, como a tecla M). */
@@ -124,9 +131,10 @@ export default class Menu {
   }
 
   private handleKey(event: KeyboardEvent): void {
-    // Não rouba as teclas de quem está digitando (campo de nome do Game Over)
-    if (this.done || event.repeat || !this.keyboardEnabled) return;
-    if (document.activeElement instanceof HTMLInputElement) return;
+    // Não rouba as teclas de quem está digitando (campo de nome do Game Over). Pelo alvo, e não pelo foco:
+    // no celular, o Enter que envia o nome já tirou o foco do campo quando chega aqui
+    if (this.done || event.repeat) return;
+    if (event.target instanceof HTMLInputElement) return;
 
     const sideways = ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(event.code);
     if (event.code === 'ArrowUp' || event.code === 'KeyW') {
@@ -166,7 +174,7 @@ export default class Menu {
       b.hover.setVisible(active);
       b.normal.setAlpha(active ? 0.001 : 1); // continua clicável
       b.text.setColor(active ? COLORS.woodDark : COLORS.cream);
-      b.icon?.setTint(tint(active ? COLORS.woodDark : COLORS.cream));
+      b.icon?.setTint(colorNumber(active ? COLORS.woodDark : COLORS.cream));
     });
     this.onSelect?.(index);
   }

@@ -12,6 +12,9 @@ export const COLORS = {
   night: '#151a33',
 };
 
+/** A cor em número, como o Phaser pede para desenhar e tingir ('#fff7d6' vira 0xfff7d6). */
+export const colorNumber = (hex: string) => Phaser.Display.Color.HexStringToColor(hex).color;
+
 // Telas foram pensadas em 1280x720; tudo escala a partir disso.
 // O piso de 0.5 mantém textos e botões legíveis/tocáveis em celular.
 export function uiScale(scene: Phaser.Scene): number {
@@ -43,10 +46,32 @@ export function relayoutOnResize(scene: Phaser.Scene): void {
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.scale.off('resize', onResize));
 }
 
-// Texto que também funciona como botão (toque ou clique)
-export function makeClickable<T extends Phaser.GameObjects.GameObject>(obj: T, action: () => void): T {
-  obj.setInteractive({ cursor: 'pointer' }).on('pointerup', action);
-  return obj;
+/** Chama a ação ao soltar, só se o toque também começou ali (e não num deslize ou na tela anterior). */
+export function onTap(obj: Phaser.GameObjects.GameObject, action: () => void): void {
+  let pressed = false;
+  obj.on('pointerdown', () => (pressed = true));
+  obj.on('pointerout', () => (pressed = false));
+  obj.on('pointerup', () => {
+    if (!pressed) return;
+    pressed = false;
+    action();
+  });
+}
+
+/**
+ * Texto que também funciona como botão (toque ou clique).
+ * A área de toque acompanha o texto e tem pelo menos `minHeight` px de altura: no celular a letra é pequena.
+ */
+export function makeClickable(text: Phaser.GameObjects.Text, action: () => void, minHeight = 44): void {
+  text.setInteractive({
+    cursor: 'pointer',
+    hitArea: text,
+    hitAreaCallback: (area: Phaser.GameObjects.Text, x: number, y: number) => {
+      const extraY = Math.max(0, (minHeight - area.height) / 2);
+      return x >= -12 && x <= area.width + 12 && y >= -extraY && y <= area.height + extraY;
+    },
+  });
+  onTap(text, action);
 }
 
 // A fonte pixel fica nítida em múltiplos de 8
@@ -78,6 +103,15 @@ export function addText(
     })
     .setShadow(offset, offset, shadow, 0, false, true)
     .setOrigin(0.5);
+}
+
+/** Diminui a letra, de 8 em 8 px (a fonte pixel só fica nítida assim), até o texto caber. */
+export function fitWidth(text: Phaser.GameObjects.Text, maxWidth: number): void {
+  let px = parseInt(String(text.style.fontSize), 10);
+  while (px > 8 && text.width > maxWidth) {
+    px -= 8;
+    text.setFontSize(px);
+  }
 }
 
 // Faixa escura atrás de um texto pequeno sobre o fundo desenhado (linhas de ajuda)

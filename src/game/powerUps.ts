@@ -1,7 +1,7 @@
 /**
- * Frutas especiais. Para criar uma nova, basta adicionar uma linha aqui
- * (e o desenho dela na folha fruits.png) e os textos dela em src/i18n (powerUps.<id>: nome e
- * explicação no guia, e o texto que aparece ao pegar).
+ * Frutas especiais. Uma nova pede: a linha aqui e o id em EffectId, o efeito no PowerUpManager, o
+ * desenho na folha fruits.png, os textos em src/i18n (powerUps.<id>: nome e explicação no guia, e o
+ * texto que aparece ao pegar) e a linha na capa (cover.fruits e index.html).
  */
 export type EffectId = 'slow' | 'double' | 'ghost' | 'shrink' | 'fast' | 'reverse';
 

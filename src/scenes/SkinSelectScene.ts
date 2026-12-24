@@ -1,8 +1,8 @@
 import 'phaser';
 import { SKINS, skinTextureKey } from '../game/skins';
 import { getBestScore, getSelectedSkin, isUnlocked, selectSkin } from '../services/ProgressService';
-import { addBackground, addPanel, addText, COLORS, isTouch, makeClickable, relayoutOnResize, uiScale } from '../ui/theme';
-import { onBack } from '../ui/back';
+import { addBackground, addPanel, addText, COLORS, fitWidth, isTouch, makeClickable, relayoutOnResize, uiScale } from '../ui/theme';
+import { addBackToMenu } from '../ui/back';
 import { t } from '../i18n';
 
 // Desenho de prévia: uma cobra em "S" com as mesmas peças do jogo (coluna, linha, frame)
@@ -35,8 +35,9 @@ export default class SkinSelectScene extends Phaser.Scene {
 
     addBackground(this, 'bg-day');
     this.add.rectangle(width / 2, height / 2, width, height, 0x0a141e, 0.45);
-    addPanel(this, width / 2, height / 2, Math.round(720 * s), Math.round(520 * s));
-    addText(this, width / 2, height / 2 - 200 * s, t('skins.title'), 28, COLORS.sun, COLORS.wood);
+    const panelW = Math.round(720 * s);
+    addPanel(this, width / 2, height / 2, panelW, Math.round(520 * s));
+    fitWidth(addText(this, width / 2, height / 2 - 200 * s, t('skins.title'), 28, COLORS.sun, COLORS.wood), panelW - 64 * s);
 
     // Prévia
     const cell = Math.round(64 * s);
@@ -59,8 +60,7 @@ export default class SkinSelectScene extends Phaser.Scene {
     this.confirmText = addText(this, width / 2, height / 2 + 215 * s, '', 20, COLORS.sun, COLORS.wood).setPadding(12);
     makeClickable(this.confirmText, () => this.confirm());
 
-    const back = () => this.scene.start('MainScene');
-    makeClickable(addText(this, width / 2, height - 30 * s, t(isTouch() ? 'common.backTouch' : 'common.back'), 16), back);
+    addBackToMenu(this);
 
     // Teclado
     const onKey = (e: KeyboardEvent) => {
@@ -68,12 +68,9 @@ export default class SkinSelectScene extends Phaser.Scene {
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.change(-1);
       else if (e.code === 'ArrowRight' || e.code === 'KeyD') this.change(1);
       else if (e.code === 'Enter' || e.code === 'Space') this.confirm();
-      else if (e.code === 'Escape') back();
     };
     window.addEventListener('keydown', onKey);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('keydown', onKey));
-    // O ESC já está no onKey; aqui só o voltar do Android
-    onBack(this, back, { esc: false });
 
     // Deslizar para os lados no celular
     let startX: number | null = null;

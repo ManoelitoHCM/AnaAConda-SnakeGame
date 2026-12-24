@@ -1,6 +1,6 @@
 import 'phaser';
-import { addBackground, addPanel, addText, COLORS, fontSize, isTouch, makeClickable, relayoutOnResize, uiScale } from '../ui/theme';
-import { onBack } from '../ui/back';
+import { addBackground, addPanel, addText, COLORS, fontSize, makeClickable, relayoutOnResize, uiScale } from '../ui/theme';
+import { addBackToMenu } from '../ui/back';
 import { isNativeApp } from '../native/app';
 import { needsAdPrivacyOptions, showAdPrivacyOptions } from '../services/AdService';
 import { t } from '../i18n';
@@ -8,6 +8,9 @@ import { t } from '../i18n';
 // No app, a política abre no navegador do celular: o Capacitor manda para fora todo endereço que não é
 // do próprio app, e o jogo continua aberto por trás. No site, é a página public/privacidade.html.
 const SITE_URL = 'https://ana-conda-o-jogo.web.app/';
+
+// Altura de toque de cada link: menor que a dos outros textos, porque um pode ficar embaixo do outro
+const LINK_H = 28;
 
 export default class CreditsScene extends Phaser.Scene {
   constructor() {
@@ -43,10 +46,10 @@ export default class CreditsScene extends Phaser.Scene {
     const links = [addText(this, cx, bottom, t('credits.privacy'), 16, COLORS.sun, COLORS.wood).setOrigin(0.5, 1)];
     makeClickable(links[0], () => {
       window.location.href = (isNativeApp ? SITE_URL : '/') + t('credits.privacyPage');
-    });
+    }, LINK_H);
     if (needsAdPrivacyOptions()) {
       const ads = addText(this, cx, bottom, t('credits.adPrivacy'), 16, COLORS.sun, COLORS.wood).setOrigin(0.5, 1);
-      makeClickable(ads, showAdPrivacyOptions);
+      makeClickable(ads, showAdPrivacyOptions, LINK_H);
       links.push(ads);
     }
     // Lado a lado se couberem; senão, um embaixo do outro
@@ -65,9 +68,7 @@ export default class CreditsScene extends Phaser.Scene {
     }
     body.setY(areaTop + areaH / 2);
 
-    const back = () => this.scene.start('MainScene');
-    makeClickable(addText(this, cx, height - 30 * s, t(isTouch() ? 'common.backTouch' : 'common.back'), 16), back);
-    onBack(this, back);
+    addBackToMenu(this);
     relayoutOnResize(this);
   }
 
@@ -83,8 +84,8 @@ export default class CreditsScene extends Phaser.Scene {
     let y = bottom;
     for (const link of [...links].reverse()) {
       link.setWordWrapWidth(innerW).setY(y);
-      y -= link.height + gap / 2;
+      y -= Math.max(LINK_H, link.height + gap / 2);
     }
-    return y + gap / 2;
+    return links[0].y - links[0].height;
   }
 }
