@@ -29,7 +29,12 @@ export default class BootScene extends Phaser.Scene {
   preload(): void {
     const { width, height } = this.scale;
     const progress = addText(this, width / 2, height / 2, t('common.loadingPct', { pct: 0 }), 16);
-    this.load.on('progress', (value: number) => progress.setText(t('common.loadingPct', { pct: Math.round(value * 100) })));
+    this.load.on('progress', (value: number) =>
+      // Recentraliza: quem tocou em Jogar com o celular em pé girou a tela no meio da carga
+      progress
+        .setText(t('common.loadingPct', { pct: Math.round(value * 100) }))
+        .setPosition(this.scale.width / 2, this.scale.height / 2),
+    );
     this.load.once('complete', () => progress.destroy());
 
     // Telas
@@ -60,17 +65,16 @@ export default class BootScene extends Phaser.Scene {
     addText(this, width / 2, height * 0.2, 'ANA CONDA', 64, COLORS.sun);
     addText(this, width / 2, height * 0.2 + 70 * uiScale(this), t('common.subtitle'), 24);
 
-    // Começa a baixar as músicas da partida enquanto o jogador está na capa e no menu
-    if (!this.scene.isActive('LateAudioScene') && !this.cache.audio.exists('gameOverMusic')) {
-      this.scene.launch('LateAudioScene');
-    }
-
     // O botão Jogar da capa (index.html) é a interação que libera áudio e tela cheia.
-    // Se o jogador tocou antes de terminar o carregamento, a promessa já está resolvida.
+    // O game.ts já o escuta desde a abertura: se o jogador tocou durante a carga, segue direto.
     // A tela se recria ao girar ou redimensionar: o aguardo é registrado uma vez só.
     if (!this.waitingPlay) {
       this.waitingPlay = true;
-      waitForPlay().then(() => this.scene.start('MainScene'));
+      waitForPlay().then(() => {
+        // Só baixa para quem vai jogar: as duas músicas dessa cena são a maior parte do site
+        this.scene.launch('LateAudioScene');
+        this.scene.start('MainScene');
+      });
     }
 
     relayoutOnResize(this);

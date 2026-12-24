@@ -19,6 +19,9 @@ module.exports = {
   resolve: {
     extensions: ['.ts', '.js'],
     plugins: [new TsconfigPathsPlugin()], // os atalhos do tsconfig, como @scenes/...
+    // O Phaser pronto sem o Matter, o motor de física que o jogo não usa: uns 100 KB a menos
+    // (e não o .min.js, que vem sem o aviso de licença; o build minifica)
+    alias: { phaser$: 'phaser/dist/phaser-arcade-physics.js' },
   },
   module: {
     rules: [
@@ -42,8 +45,7 @@ module.exports = {
   },
   // npm run dev: tudo servido da memória, recarregando quando o código ou a capa mudam
   devServer: {
-    host: '0.0.0.0', // permite abrir pelo celular na mesma rede Wi-Fi
-    allowedHosts: 'all',
+    host: '0.0.0.0', // permite abrir pelo celular na mesma rede Wi-Fi, pelo IP do computador
     port: 8080,
     hot: true,
     watchFiles: ['src/**/*.ts', 'index.html'],

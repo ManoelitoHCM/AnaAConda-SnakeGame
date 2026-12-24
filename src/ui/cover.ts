@@ -31,13 +31,14 @@ function listen(resolve: () => void): void {
     resolve();
   };
 
-  // Clique de mouse ou toque. O clique que o teclado gera no botão (detail 0) fica para o keyup,
-  // para a mesma tecla não chegar solta ao menu do jogo, que também ouve Enter.
-  button.addEventListener('click', (event) => {
-    if (event.detail > 0) play();
-  });
+  // Clique, toque, leitor de tela ou o Enter com o botão em foco. Essa mesma tecla não aciona o menu do
+  // jogo, que se abre depois dela e ignora a repetição de uma tecla segurada.
+  button.addEventListener('click', play);
+  button.disabled = false; // nasce apagado no index.html
 
+  // Enter ou Espaço em qualquer lugar da capa, menos num link do rodapé, que abre a página dele
   const onKeyUp = (event: KeyboardEvent) => {
+    if (event.target instanceof HTMLAnchorElement) return;
     if (event.key === 'Enter' || event.key === ' ') play();
   };
   document.addEventListener('keyup', onKeyUp);

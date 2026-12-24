@@ -13,6 +13,8 @@
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
+  <!-- A fonte do título e do jogo baixa junto com o código, e não só depois dele -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="<%= require('./src/assets/fonts/press-start-2p.woff2') %>">
 
   <!-- Prévia do link no WhatsApp e nas redes (Open Graph); as URLs precisam ser absolutas -->
   <meta property="og:type" content="website">
@@ -171,6 +173,12 @@
       background: #fff7d6;
     }
 
+    /* Apagado até o código do jogo chegar (cover.ts acende): antes disso o toque se perderia */
+    #cover .play:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
     #cover .play:focus-visible {
       outline: 3px solid #ff9d5c;
       outline-offset: 4px;
@@ -223,7 +231,7 @@
     <div class="content">
       <h1>Ana Conda</h1>
       <p class="lead" data-i18n="cover.lead">O jogo da cobrinha com frutas especiais, cobras para liberar e ranking online. Grátis, no navegador do computador ou do celular.</p>
-      <button class="play" type="button" data-i18n="cover.play">Jogar</button>
+      <button class="play" type="button" disabled data-i18n="cover.play">Jogar</button>
 
       <section>
         <h2 data-i18n="cover.howTitle">Como jogar</h2>
