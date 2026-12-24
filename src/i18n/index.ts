@@ -3,6 +3,7 @@
 // trocar no menu; a escolha fica salva no aparelho.
 import ptBR from './pt-BR.json';
 import enUS from './en-US.json';
+import { read, write } from '../services/storage';
 
 export type Strings = typeof ptBR;
 export type Lang = 'pt-BR' | 'en-US';
@@ -17,8 +18,6 @@ type Leaves<T> = {
 }[keyof T & string];
 export type TextKey = Leaves<Strings>;
 
-const LANG_KEY = 'anaconda.lang';
-
 /** Idioma pelo aparelho: português vira pt-BR; o resto, inglês. */
 export function detectLang(languages: readonly string[]): Lang {
   const first = languages.find(Boolean) ?? '';
@@ -26,12 +25,8 @@ export function detectLang(languages: readonly string[]): Lang {
 }
 
 function readSaved(): Lang | null {
-  try {
-    const saved = localStorage.getItem(LANG_KEY);
-    return saved === 'pt-BR' || saved === 'en-US' ? saved : null;
-  } catch {
-    return null;
-  }
+  const saved = read('anaconda.lang');
+  return saved === 'pt-BR' || saved === 'en-US' ? saved : null;
 }
 
 function deviceLanguages(): string[] {
@@ -41,17 +36,9 @@ function deviceLanguages(): string[] {
 
 let current: Lang = readSaved() ?? detectLang(deviceLanguages());
 
-export function getLang(): Lang {
-  return current;
-}
-
 export function setLang(lang: Lang): void {
   current = lang;
-  try {
-    localStorage.setItem(LANG_KEY, lang);
-  } catch {
-    /* sem armazenamento: vale só nesta sessão */
-  }
+  write('anaconda.lang', lang);
   applyToPage();
 }
 
@@ -60,8 +47,8 @@ export function toggleLang(): void {
 }
 
 /** Texto da chave no idioma atual, trocando {nome} pelos valores. */
-export function t(key: TextKey, params: Record<string, string | number> = {}, lang: Lang = current): string {
-  const value = key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], STRINGS[lang]);
+export function t(key: TextKey, params: Record<string, string | number> = {}): string {
+  const value = key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], STRINGS[current]);
   if (typeof value !== 'string') return key;
   return value.replace(/\{(\w+)\}/g, (match, name) => (name in params ? String(params[name]) : match));
 }

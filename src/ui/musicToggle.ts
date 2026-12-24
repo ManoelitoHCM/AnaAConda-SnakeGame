@@ -1,6 +1,6 @@
 import 'phaser';
 import { isMusicOn, setMusicOn } from '../services/ProgressService';
-import { addIconButton, IconButton } from './icons';
+import { addIconButton, type IconButton } from './icons';
 
 // O jogo só tem música (nenhum outro som), então desligar a música é silenciar o som do jogo todo
 const CHANGED = 'music-changed';

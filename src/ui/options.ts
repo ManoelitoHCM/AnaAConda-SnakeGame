@@ -1,6 +1,6 @@
 import 'phaser';
 import { getControlSide, isMusicOn, setControlSide } from '../services/ProgressService';
-import { MenuItem } from './Menu';
+import type { MenuItem } from './Menu';
 import { musicIcon, toggleMusic } from './musicToggle';
 import { isTouch } from './theme';
 import { t } from '../i18n';
