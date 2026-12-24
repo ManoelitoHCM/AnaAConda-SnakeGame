@@ -1,22 +1,15 @@
 import 'phaser';
 import Snake from './SnakeController';
-import { inStickZone } from '../ui/Joystick';
+import { inStickZone, mainDirection } from '../ui/Joystick';
 import { isTouch } from '../ui/theme';
-
-type DirectionKeys = {
-  up: Phaser.Input.Keyboard.Key;
-  down: Phaser.Input.Keyboard.Key;
-  left: Phaser.Input.Keyboard.Key;
-  right: Phaser.Input.Keyboard.Key;
-};
 
 // Distância mínima (px de tela) para um deslize contar como comando
 const SWIPE_MIN = 24;
 
 export default class MovementController {
   private snake: Snake;
-  private keySets: DirectionKeys[];
-  private swipeStart: Phaser.Math.Vector2 | null = null;
+  private keys: { key: Phaser.Input.Keyboard.Key; direction: number }[];
+  private swipeStart: { x: number; y: number } | null = null;
   private swipePointerId: number | null = null;
   public reversed = false; // armadilha: controles invertidos
   // Direção segurada no analógico do celular (HudScene), ou null
@@ -25,59 +18,69 @@ export default class MovementController {
   constructor(scene: Phaser.Scene, snake: Snake) {
     this.snake = snake;
     const { KeyCodes } = Phaser.Input.Keyboard;
-    const keyboard = scene.input.keyboard;
+    // Na ordem das direções da cobra: cima, direita, baixo, esquerda
+    const bind = (codes: number[], capture: boolean) =>
+      codes.map((code, direction) => {
+        const key = scene.input.keyboard!.addKey(code, capture);
+        key.on('down', () => this.turn(direction));
+        return { key, direction };
+      });
 
-    // Setas: com captura (impede a página de rolar enquanto joga)
-    const arrows = keyboard.addKeys(
-      { up: KeyCodes.UP, down: KeyCodes.DOWN, left: KeyCodes.LEFT, right: KeyCodes.RIGHT },
-      true
-    ) as DirectionKeys;
-
-    // WASD: SEM captura. Com captura, o Phaser chama preventDefault() nessas teclas
-    // no documento inteiro, e o campo de nome do placar não recebe W, A, S, D.
-    const wasd = keyboard.addKeys(
-      { up: KeyCodes.W, down: KeyCodes.S, left: KeyCodes.A, right: KeyCodes.D },
-      false
-    ) as DirectionKeys;
-
-    this.keySets = [arrows, wasd];
+    this.keys = [
+      // Setas: com captura (impede a página de rolar enquanto joga)
+      ...bind([KeyCodes.UP, KeyCodes.RIGHT, KeyCodes.DOWN, KeyCodes.LEFT], true),
+      // WASD: SEM captura. Com captura, o Phaser chama preventDefault() nessas teclas
+      // no documento inteiro, e o campo de nome do placar não recebe W, A, S, D.
+      ...bind([KeyCodes.W, KeyCodes.D, KeyCodes.S, KeyCodes.A], false),
+    ];
 
     // Celular: deslizar o dedo. A direção vira assim que o dedo anda o suficiente,
     // sem esperar soltar; dá para emendar curvas num deslize só.
-    // O lado esquerdo da tela é do analógico: um toque ali não conta como deslize.
-    scene.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (isTouch() && inStickZone(p.x, scene.scale.width)) return;
+    // O lado do analógico (escolhido nas Opções) fica de fora: um toque ali não conta como deslize.
+    const startSwipe = (p: Phaser.Input.Pointer) => {
+      if (isTouch() && inStickZone(p.downX, scene.scale.width)) return;
       this.swipePointerId = p.id;
-      this.swipeStart = new Phaser.Math.Vector2(p.x, p.y);
+      this.swipeStart = { x: p.x, y: p.y };
+    };
+    scene.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      // Sobra de um deslize que terminou em cima de um botão da HUD (o pointerup fica com ela)
+      if (p.id === this.swipePointerId) this.swipeStart = null;
+      startSwipe(p);
     });
     scene.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (!p.isDown || !this.swipeStart || p.id !== this.swipePointerId) return;
+      // Pelo buttons, e não pelo isDown, que fica ligado se o mouse é solto fora da janela
+      if (!p.buttons) return;
+      // O dedo já estava na tela quando a partida começou (na contagem): o deslize vale a partir daqui
+      if (!this.swipeStart) return startSwipe(p);
+      if (p.id !== this.swipePointerId) return;
       const dx = p.x - this.swipeStart.x;
       const dy = p.y - this.swipeStart.y;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN) return;
 
-      if (Math.abs(dx) > Math.abs(dy)) {
-        this.turn(dx > 0 ? 1 : 3);
-      } else {
-        this.turn(dy > 0 ? 2 : 0);
-      }
-      this.swipeStart.set(p.x, p.y);
+      this.turn(mainDirection(dx, dy));
+      this.swipeStart = { x: p.x, y: p.y };
     });
     scene.input.on('pointerup', (p: Phaser.Input.Pointer) => {
       if (p.id === this.swipePointerId) this.swipeStart = null;
     });
+    // Com a partida parada o soltar do dedo não chega aqui: na volta, o deslize recomeça de onde o dedo estiver
+    const dropSwipe = () => {
+      this.swipeStart = null;
+    };
+    scene.events.on(Phaser.Scenes.Events.PAUSE, dropSwipe);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.PAUSE, dropSwipe));
   }
 
   public updateDirection(): void {
-    // A Snake ignora a direção oposta à atual, então basta repassar as teclas pressionadas
-    // (e o analógico, que funciona como uma tecla segurada)
+    // O analógico e as teclas seguradas, a cada quadro; quem recusa a direção oposta é a Snake
     if (this.stickDirection !== null) this.turn(this.stickDirection);
-    for (const keys of this.keySets) {
-      if (keys.up.isDown) this.turn(0);
-      if (keys.down.isDown) this.turn(2);
-      if (keys.left.isDown) this.turn(3);
-      if (keys.right.isDown) this.turn(1);
-    }
+    // Tecla segurada só vira sem curva pedida: senão ela apagaria o toque curto dado noutra neste passo
+    if (this.snake.isTurning()) return;
+    // Com duas teclas seguradas vale a mais nova: dá para apertar a próxima antes de soltar a anterior
+    this.keys
+      .filter(({ key }) => key.isDown)
+      .sort((a, b) => a.key.timeDown - b.key.timeDown)
+      .forEach(({ direction }) => this.turn(direction));
   }
 
   private turn(direction: number): void {

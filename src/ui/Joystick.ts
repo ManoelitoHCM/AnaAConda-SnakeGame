@@ -1,5 +1,5 @@
 import 'phaser';
-import { COLORS, uiScale } from './theme';
+import { colorNumber, COLORS, uiScale } from './theme';
 import { getControlSide } from '../services/ProgressService';
 import { CONTROLS_CHANGED } from './options';
 
@@ -15,17 +15,20 @@ export function inStickZone(x: number, screenWidth: number): boolean {
   return getControlSide() === 'left' ? x < screenWidth * STICK_ZONE : x > screenWidth * (1 - STICK_ZONE);
 }
 
-/**
- * Direção do analógico pelo deslocamento do dedo a partir do centro: vale o eixo que andou mais.
- * Perto do centro (zona morta) devolve null, e a cobra segue como está.
- */
-export function stickDirection(dx: number, dy: number, deadZone: number): number | null {
-  if (Math.hypot(dx, dy) < deadZone) return null;
+/** Direção de um movimento do dedo: vale o eixo que andou mais. */
+export function mainDirection(dx: number, dy: number): number {
   if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 1 : 3;
   return dy > 0 ? 2 : 0;
 }
 
-const color = (hex: string) => Phaser.Display.Color.HexStringToColor(hex).color;
+/**
+ * Direção do analógico pelo deslocamento do dedo a partir do centro.
+ * Perto do centro (zona morta) devolve null, e a cobra segue como está.
+ */
+export function stickDirection(dx: number, dy: number, deadZone: number): number | null {
+  if (Math.hypot(dx, dy) < deadZone) return null;
+  return mainDirection(dx, dy);
+}
 
 /**
  * Analógico do celular, no canto inferior do lado escolhido. Ao tocar nesse lado da tela, ele vai
@@ -36,29 +39,30 @@ export default class Joystick {
   private scene: Phaser.Scene;
   private onChange: (direction: number | null) => void;
   private container: Phaser.GameObjects.Container;
-  private base: Phaser.GameObjects.Graphics;
+  private base: Phaser.GameObjects.Arc;
+  private knob: Phaser.GameObjects.Arc;
   private arrows: Phaser.GameObjects.Graphics;
-  private knob: Phaser.GameObjects.Graphics;
   private radius = 0;
-  private pointerId: number | null = null;
+  private pointer: Phaser.Input.Pointer | null = null; // o dedo que está nele
   private direction: number | null = null;
 
   constructor(scene: Phaser.Scene, onChange: (direction: number | null) => void) {
     this.scene = scene;
     this.onChange = onChange;
-    this.base = scene.add.graphics();
+    // Círculos prontos, e não num Graphics, que recalcularia a forma deles a cada quadro
+    this.base = scene.add.circle(0, 0, 1, colorNumber(COLORS.forest), 0.45);
+    this.knob = scene.add.circle(0, 0, 1, colorNumber(COLORS.cream), 0.9);
     this.arrows = scene.add.graphics();
-    this.knob = scene.add.graphics();
     // As setas por cima do botão: a da direção segurada fica à vista mesmo com o dedo em cima
     this.container = scene.add.container(0, 0, [this.base, this.knob, this.arrows]);
     this.layout();
 
     const input = scene.input;
     const onDown = (p: Phaser.Input.Pointer) => {
-      if (this.pointerId !== null || !inStickZone(p.x, scene.scale.width)) return;
+      if (this.pointer || !inStickZone(p.x, scene.scale.width)) return;
       // Toque num botão da HUD (pause, som) não puxa o analógico
       if (input.hitTestPointer(p).length > 0) return;
-      this.pointerId = p.id;
+      this.pointer = p;
       // O centro vai para o dedo, sem deixar o analógico sair da tela
       const r = this.radius;
       this.container.setPosition(
@@ -69,15 +73,14 @@ export default class Joystick {
       this.follow(p);
     };
     const onMove = (p: Phaser.Input.Pointer) => {
-      if (p.id === this.pointerId) this.follow(p);
+      if (p === this.pointer) this.follow(p);
     };
     const onUp = (p: Phaser.Input.Pointer) => {
-      if (p.id === this.pointerId) this.release();
+      if (p === this.pointer) this.release();
     };
     input.on(Phaser.Input.Events.POINTER_DOWN, onDown);
     input.on(Phaser.Input.Events.POINTER_MOVE, onMove);
     input.on(Phaser.Input.Events.POINTER_UP, onUp);
-    input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, onUp);
 
     const onResize = () => this.layout();
     scene.scale.on('resize', onResize);
@@ -87,6 +90,7 @@ export default class Joystick {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       scene.scale.off('resize', onResize);
       scene.game.events.off(CONTROLS_CHANGED, onSide);
+      this.onChange(null); // a HUD se refaz ao girar a tela, às vezes com o dedo ainda no analógico
     });
   }
 
@@ -98,14 +102,8 @@ export default class Joystick {
 
     const line = Math.max(2, Math.round(4 * s));
 
-    this.base.clear();
-    this.base.fillStyle(color(COLORS.forest), 0.45).fillCircle(0, 0, r);
-    this.base.lineStyle(line, color(COLORS.cream), 0.7).strokeCircle(0, 0, r);
-
-    const knobRadius = Math.round(r * 0.45);
-    this.knob.clear();
-    this.knob.fillStyle(color(COLORS.cream), 0.9).fillCircle(0, 0, knobRadius);
-    this.knob.lineStyle(line, color(COLORS.wood), 1).strokeCircle(0, 0, knobRadius);
+    this.base.setRadius(r).setStrokeStyle(line, colorNumber(COLORS.cream), 0.7);
+    this.knob.setRadius(Math.round(r * 0.45)).setStrokeStyle(line, colorNumber(COLORS.wood));
 
     this.release();
   }
@@ -120,8 +118,13 @@ export default class Joystick {
     this.setDirection(stickDirection(dx, dy, this.radius * 0.3));
   }
 
+  /** A cada quadro: com outra tela por cima (PAUSE), o soltar do dedo não chega aqui. */
+  update(): void {
+    if (this.pointer && !this.pointer.isDown) this.release();
+  }
+
   private release(): void {
-    this.pointerId = null;
+    this.pointer = null;
     const margin = Math.round(28 * uiScale(this.scene));
     const offset = margin + this.radius;
     const x = getControlSide() === 'left' ? offset : this.scene.scale.width - offset;
@@ -156,10 +159,10 @@ export default class Joystick {
       const points = [tipX, tipY, backX - sin * size, backY + cos * size, backX + sin * size, backY - cos * size] as const;
       if (d === this.direction) {
         // Acesa: contorno escuro para aparecer também sobre o botão claro
-        this.arrows.fillStyle(color(COLORS.sun), 1).fillTriangle(...points);
-        this.arrows.lineStyle(Math.max(2, Math.round(size / 4)), color(COLORS.wood), 1).strokeTriangle(...points);
+        this.arrows.fillStyle(colorNumber(COLORS.sun), 1).fillTriangle(...points);
+        this.arrows.lineStyle(Math.max(2, Math.round(size / 4)), colorNumber(COLORS.wood), 1).strokeTriangle(...points);
       } else {
-        this.arrows.fillStyle(color(COLORS.cream), 0.6).fillTriangle(...points);
+        this.arrows.fillStyle(colorNumber(COLORS.cream), 0.6).fillTriangle(...points);
       }
     }
   }

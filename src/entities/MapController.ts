@@ -1,9 +1,9 @@
 import 'phaser';
-import { GameModeId, PORTAL_PAIRS } from '../game/modes';
+import { PORTAL_PAIRS, type GameModeId } from '../game/modes';
 
 export const TILE = 32;
 
-type Cell = { x: number; y: number };
+export type Cell = { x: number; y: number };
 
 interface Portal extends Cell {
   exit: Cell; // o outro portal do par
@@ -22,10 +22,10 @@ export default class GameMap {
   constructor(scene: Phaser.Scene, tilemapKey: string, tilesetKey: string, tilesetImageKey: string, mode: GameModeId = 'classic') {
     this.tilemap = scene.make.tilemap({ key: tilemapKey });
     const tileset = this.tilemap.addTilesetImage(tilesetKey, tilesetImageKey);
-    const layer = this.tilemap.createLayer('terrain', tileset, 0, 0);
+    const layer = tileset && this.tilemap.createLayer('terrain', tileset, 0, 0);
 
     if (!layer) {
-      throw new Error('A camada "terrain" não foi encontrada. Verifique o nome no Tiled.');
+      throw new Error('Os blocos ou a camada "terrain" não foram encontrados. Verifique os nomes no Tiled.');
     }
 
     this.mode = mode;
@@ -48,9 +48,17 @@ export default class GameMap {
     return x <= 0 || y <= 0 || x >= this.widthInTiles - 1 || y >= this.heightInTiles - 1;
   }
 
-  // Casa ocupada por um portal: nada nasce nela
-  isPortal(x: number, y: number): boolean {
-    return this.portals.some((p) => p.x === x && p.y === y);
+  /** Sorteia uma casa do campo que não esteja em `taken` nem num portal; null se não sobrou nenhuma. */
+  freeCell(taken: Cell[]): Cell | null {
+    const key = (c: Cell) => c.y * this.widthInTiles + c.x;
+    const busy = new Set([...taken, ...this.portals].map(key));
+    const free: Cell[] = [];
+    for (let y = 1; y < this.heightInTiles - 1; y++) {
+      for (let x = 1; x < this.widthInTiles - 1; x++) {
+        if (!busy.has(key({ x, y }))) free.push({ x, y });
+      }
+    }
+    return free[Math.floor(Math.random() * free.length)] ?? null;
   }
 
   /**

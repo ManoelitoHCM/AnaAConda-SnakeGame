@@ -1,4 +1,5 @@
 import 'phaser';
+import { onBack } from '../ui/back';
 import { addText, COLORS, isPortraitTouch } from '../ui/theme';
 import type GameScene from './GameScene';
 import { t } from '../i18n';
@@ -39,8 +40,8 @@ export default class CountdownScene extends Phaser.Scene {
     this.scale.on('resize', onResize);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off('resize', onResize));
 
-    // ESC no meio da contagem volta para o PAUSE (o voltar do Android já chega na GameScene)
-    this.input.keyboard.once('keydown-ESC', () => this.game.scene.getScene<GameScene>('GameScene').pauseGame());
+    // Voltar no meio da contagem abre o PAUSE
+    onBack(this, () => (this.scene.get('GameScene') as GameScene).pauseGame());
   }
 
   update(_time: number, delta: number): void {

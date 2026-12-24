@@ -1,19 +1,17 @@
 import 'phaser';
-import { ActiveEffect } from '../entities/PowerUpManager';
 import { addText, isTouch, relayoutOnResize, uiScale } from '../ui/theme';
 import Joystick from '../ui/Joystick';
 import { addMusicButton } from '../ui/musicToggle';
 import { addIconButton } from '../ui/icons';
-import { skinTextureKey } from '../game/skins';
+import { APPLE_FRAME, skinTextureKey } from '../game/skins';
 import { getSelectedSkin } from '../services/ProgressService';
 import type GameScene from './GameScene';
-
-const APPLE_FRAME = 15; // a maçã fica na folha de cada cobra
 
 /** Placar, efeitos ativos, botões de pause e som, por cima do jogo e no tamanho da tela (sem o zoom do mapa). */
 export default class HudScene extends Phaser.Scene {
   private effectIcons: { icon: Phaser.GameObjects.Image; time: Phaser.GameObjects.Text }[] = [];
   private effectsTop = 0;
+  private joystick: Joystick | null = null; // só em tela de toque
 
   constructor() {
     super('HudScene');
@@ -28,6 +26,7 @@ export default class HudScene extends Phaser.Scene {
     const s = uiScale(this);
     const margin = Math.round(16 * s);
     this.effectIcons = [];
+    this.joystick = null;
 
     // Pontos: maçã + número sobre uma faixa escura, legível em cima da grama
     const appleSize = Math.round(40 * s);
@@ -73,7 +72,7 @@ export default class HudScene extends Phaser.Scene {
 
     // Analógico no lado escolhido nas Opções, só em tela de toque
     if (isTouch()) {
-      new Joystick(this, (direction) => this.gameScene.steer(direction));
+      this.joystick = new Joystick(this, (direction) => this.gameScene.steer(direction));
     }
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -84,8 +83,8 @@ export default class HudScene extends Phaser.Scene {
 
   // Ícones dos efeitos ativos com os segundos restantes, abaixo do placar
   update(): void {
-    const game = this.scene.get('GameScene') as any;
-    const effects: ActiveEffect[] = game?.getActiveEffects?.() ?? [];
+    this.joystick?.update();
+    const effects = this.gameScene.getActiveEffects();
     const s = uiScale(this);
     const size = Math.round(40 * s);
     const margin = Math.round(16 * s);
@@ -103,11 +102,11 @@ export default class HudScene extends Phaser.Scene {
       if (!effect) return;
 
       const y = this.effectsTop + i * (size + Math.round(6 * s));
-      const remaining = Math.max(0, Math.ceil((effect.endsAt - game.time.now) / 1000));
+      const remaining = Math.max(0, Math.ceil(effect.remainingMs / 1000));
       slot.icon.setFrame(effect.powerUp.frame).setPosition(margin, y);
       slot.time.setText(`${remaining}s`).setPosition(margin + size + Math.round(8 * s), y + size / 2);
-      // Pisca no último segundo
-      slot.icon.setAlpha(remaining <= 1 && Math.floor(game.time.now / 150) % 2 ? 0.3 : 1);
+      // Pisca no último segundo (pelo tempo que falta: com a partida parada, não pisca)
+      slot.icon.setAlpha(remaining <= 1 && Math.floor(effect.remainingMs / 150) % 2 ? 0.3 : 1);
     });
   }
 }

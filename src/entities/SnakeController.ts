@@ -12,6 +12,7 @@ export default class Snake {
     private spriteSheetKey: string;
     public direction: number; // 0: Up, 1: Right, 2: Down, 3: Left
     private lastMovedDirection: number;
+    private queuedDirection: number | null = null; // segunda curva pedida dentro do mesmo passo (retorno rápido)
     private speed: number;
     private moveDelay: number;
     private growSegments: number;
@@ -61,11 +62,20 @@ export default class Snake {
         }
     }
 
-    // Ignora a direção oposta à do último passo (não deixa a cobra "voltar" sobre si mesma)
+    // A direção oposta à do último passo não vale (a cobra "voltaria" sobre si mesma). Mas se já há uma
+    // curva pedida neste passo, ela é a segunda metade de um retorno e fica para o passo seguinte.
     setDirection(newDirection: number): void {
         if ((newDirection + 2) % 4 !== this.lastMovedDirection) {
             this.direction = newDirection;
+            this.queuedDirection = null;
+        } else if (this.isTurning()) {
+            this.queuedDirection = newDirection;
         }
+    }
+
+    /** Já há uma curva pedida para o próximo passo. */
+    isTurning(): boolean {
+        return this.direction !== this.lastMovedDirection;
     }
 
     grow(): void {
@@ -101,6 +111,11 @@ export default class Snake {
             this.segments.push({ ...this.segments[this.segments.length - 1] });
             this.growSegments--;
         }
+
+        if (this.queuedDirection !== null) {
+            this.direction = this.queuedDirection;
+            this.queuedDirection = null;
+        }
     }
 
     public checkSelfCollision(x: number, y: number): boolean {
@@ -129,9 +144,9 @@ export default class Snake {
 
     drawSnake(): void {
 
-        // Remove sprites sobrando (não deve acontecer, mas mantém o array consistente)
+        // Remove os sprites que sobram quando a cobra encolhe (kiwi)
         while (this.sprites.length > this.segments.length) {
-            this.sprites.pop().destroy();
+            this.sprites.pop()!.destroy();
         }
 
         for (let i = 0; i < this.segments.length; i++) {
@@ -220,6 +235,7 @@ export default class Snake {
         // O corpo fica atrás da cabeça nova: não pode virar para ele
         this.lastMovedDirection = this.segments[0].dir;
         this.direction = (old[n].dir + 2) % 4;
+        this.queuedDirection = null;
         this.moveDelay = 0;
     }
 
@@ -236,18 +252,6 @@ export default class Snake {
 
     public setSpeed(speed: number): void {
         this.speed = speed;
-    }
-
-    public getSpeed(): number {
-        return this.speed;
-    }
-
-    getTileWidth(): number {
-        return this.tileWidth;
-    }
-
-    getTileHeight(): number {
-        return this.tileHeight;
     }
 
     getSegments(): Segment[] {

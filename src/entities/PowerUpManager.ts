@@ -1,52 +1,46 @@
 import 'phaser';
 import Snake from './SnakeController';
-import GameMap, { TILE } from './MapController';
-import AppleController from './AppleController';
+import { TILE, type Cell } from './MapController';
 import MovementController from './MovementController';
 import {
-  EARLY_SCORE, EARLY_SPAWN_MAX_MS, EARLY_SPAWN_MIN_MS, EffectId, LIFETIME_MS, POWER_UPS, PowerUp, SCORE_MULTIPLIER,
-  SHRINK_AMOUNT, SPAWN_MAX_MS, SPAWN_MIN_MS, SPEED,
+  EARLY_SCORE, EARLY_SPAWN_MAX_MS, EARLY_SPAWN_MIN_MS, LIFETIME_MS, POWER_UPS, SCORE_MULTIPLIER,
+  SHRINK_AMOUNT, SPAWN_MAX_MS, SPAWN_MIN_MS, SPEED, type EffectId, type PowerUp,
 } from '../game/powerUps';
-import { addText } from '../ui/theme';
+import { addText, COLORS } from '../ui/theme';
 import { t } from '../i18n';
 
-interface Fruit {
+interface Fruit extends Cell {
   powerUp: PowerUp;
   sprite: Phaser.GameObjects.Sprite;
-  x: number;
-  y: number;
 }
 
 export interface ActiveEffect {
   powerUp: PowerUp;
-  endsAt: number;
+  remainingMs: number;
 }
 
 /** Sorteia as frutas especiais, detecta quando a cobra pega e controla os efeitos ativos. */
 export default class PowerUpManager {
   private scene: Phaser.Scene;
-  private gameMap: GameMap;
   private snake: Snake;
-  private apples: AppleController;
   private movement: MovementController;
+  private freeCell: () => Cell | null;
   private getScore: () => number;
 
   private fruit: Fruit | null = null;
-  private active = new Map<EffectId, { effect: ActiveEffect; timer: Phaser.Time.TimerEvent }>();
+  private active = new Map<EffectId, { powerUp: PowerUp; timer: Phaser.Time.TimerEvent }>();
 
   constructor(
     scene: Phaser.Scene,
-    gameMap: GameMap,
     snake: Snake,
-    apples: AppleController,
     movement: MovementController,
+    freeCell: () => Cell | null,
     getScore: () => number,
   ) {
     this.scene = scene;
-    this.gameMap = gameMap;
     this.snake = snake;
-    this.apples = apples;
     this.movement = movement;
+    this.freeCell = freeCell;
     this.getScore = getScore;
     this.scheduleNext();
   }
@@ -71,7 +65,9 @@ export default class PowerUpManager {
     if (available.length === 0) return;
 
     const powerUp = this.pickWeighted(available);
-    const { x, y } = this.freeCell();
+    const cell = this.freeCell();
+    if (!cell) return;
+    const { x, y } = cell;
     const sprite = this.scene.add
       .sprite(x * TILE + TILE / 2, y * TILE + TILE / 2, 'fruits', powerUp.frame)
       .setDisplaySize(TILE, TILE);
@@ -99,20 +95,6 @@ export default class PowerUpManager {
     return list[0];
   }
 
-  private freeCell(): { x: number; y: number } {
-    const taken = (x: number, y: number) =>
-      this.gameMap.isPortal(x, y) ||
-      this.snake.getSegments().some((s) => s.x === x && s.y === y) ||
-      this.apples.getApples().some((a) => Math.floor(a.x / TILE) === x && Math.floor(a.y / TILE) === y);
-    let x = 0;
-    let y = 0;
-    do {
-      x = Phaser.Math.Between(1, this.gameMap.widthInTiles - 2);
-      y = Phaser.Math.Between(1, this.gameMap.heightInTiles - 2);
-    } while (taken(x, y));
-    return { x, y };
-  }
-
   private removeFruit(): void {
     if (!this.fruit) return;
     this.scene.tweens.killTweensOf(this.fruit.sprite);
@@ -121,12 +103,17 @@ export default class PowerUpManager {
   }
 
   /** Chamado a cada passo da cobra: se a cabeça vai entrar na fruta, aplica o efeito. */
-  public checkCollision(next: { x: number; y: number }): void {
+  public checkCollision(next: Cell): void {
     if (!this.fruit || this.fruit.x !== next.x || this.fruit.y !== next.y) return;
     const { powerUp, sprite } = this.fruit;
     this.showLabel(powerUp, sprite.x, sprite.y);
     this.removeFruit();
     this.apply(powerUp);
+  }
+
+  /** Casa ocupada pela fruta que está no mapa. */
+  public getCells(): Cell[] {
+    return this.fruit ? [this.fruit] : [];
   }
 
   // ---------- efeitos ----------
@@ -144,7 +131,7 @@ export default class PowerUpManager {
     // Pegar o mesmo efeito de novo renova o tempo
     this.active.get(powerUp.id)?.timer.remove();
     const timer = this.scene.time.delayedCall(powerUp.duration, () => this.end(powerUp.id));
-    this.active.set(powerUp.id, { effect: { powerUp, endsAt: this.scene.time.now + powerUp.duration }, timer });
+    this.active.set(powerUp.id, { powerUp, timer });
     this.refresh();
   }
 
@@ -165,7 +152,7 @@ export default class PowerUpManager {
 
     // A cor do efeito mais recente
     const last = [...this.active.values()].pop();
-    this.snake.setTint(last?.effect.powerUp.tint ?? null);
+    this.snake.setTint(last?.powerUp.tint ?? null);
   }
 
   public scoreMultiplier(): number {
@@ -175,12 +162,13 @@ export default class PowerUpManager {
     return m;
   }
 
+  // O tempo que falta vem do próprio timer, que para com a partida (o relógio da cena não para)
   public getActiveEffects(): ActiveEffect[] {
-    return [...this.active.values()].map((e) => e.effect);
+    return [...this.active.values()].map(({ powerUp, timer }) => ({ powerUp, remainingMs: timer.getRemaining() }));
   }
 
   private showLabel(powerUp: PowerUp, x: number, y: number): void {
-    const color = powerUp.trap ? '#ff9d5c' : '#fff3b0';
+    const color = powerUp.trap ? COLORS.orange : COLORS.sun;
     const label = addText(this.scene, x, y - TILE, t(`powerUps.${powerUp.id}.label`), 16, color).setDepth(20);
     // Texto fica legível mesmo com o zoom do mapa
     label.setScale(1 / this.scene.cameras.main.zoom);

@@ -4,16 +4,17 @@ export default class MusicController {
   private scene: Phaser.Scene;
   private currentMusic: Phaser.Sound.BaseSound | null = null;
 
-  constructor(scene: Phaser.Scene, musicKey: string, volume: number = 0.5) {
+  constructor(scene: Phaser.Scene, musicKey: string) {
     this.scene = scene;
-    this.currentMusic = this.addMusic(musicKey, volume);
+    this.currentMusic = this.addMusic(musicKey);
   }
 
-  // As músicas da partida chegam em segundo plano (LateAudioScene). Se o jogador for mais rápido
-  // que o download, a música ainda não está no cache: segue sem ela em vez de quebrar a tela.
-  private addMusic(key: string, volume: number): Phaser.Sound.BaseSound | null {
+  // As músicas da cobra veloz e do fim de jogo chegam em segundo plano (LateAudioScene). Se o jogador for
+  // mais rápido que o download, a música ainda não está no cache: segue sem ela em vez de quebrar a tela.
+  // O som é um só por música: um novo a cada partida ficaria para sempre no gerenciador do Phaser.
+  private addMusic(key: string): Phaser.Sound.BaseSound | null {
     if (!this.scene.cache.audio.exists(key)) return null;
-    return this.scene.sound.add(key, { loop: true, volume });
+    return this.scene.sound.get(key) ?? this.scene.sound.add(key, { loop: true, volume: 0.5 });
   }
 
   public playMusic(): void {
@@ -40,19 +41,13 @@ export default class MusicController {
     }
   }
 
-  public isPlaying(): boolean {
-    return this.currentMusic?.isPlaying ?? false;
-  }
-
-  public isPaused(): boolean {
-    return this.currentMusic?.isPaused ?? false;
-  }
-
-  changeTrack(newMusicKey: string): void {
-    const next = this.addMusic(newMusicKey, 0.5);
-    if (!next) return; // ainda baixando: continua com a música atual
+  /** Troca a música. Devolve false se a nova ainda está baixando: continua a atual, e dá para tentar de novo. */
+  changeTrack(newMusicKey: string): boolean {
+    const next = this.addMusic(newMusicKey);
+    if (!next) return false;
     this.currentMusic?.stop(); // Para a música atual
     this.currentMusic = next;
     this.playMusic(); // Toca a nova música
+    return true;
   }
 }

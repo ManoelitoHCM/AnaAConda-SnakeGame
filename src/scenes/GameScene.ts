@@ -13,7 +13,6 @@ import { canOfferContinue, recordGameOver } from '../services/AdService';
 
 // Velocidade da cobra em casas por milissegundo: 0,01 é um passo a cada 100 ms.
 // Sobe um pouco a cada maçã, em linha reta, até chegar a MAX_SPEED na maçã número APPLES_TO_MAX_SPEED.
-// (MAX_SPEED é a mesma velocidade máxima de antes; antes ela chegava em 20 maçãs.)
 const START_SPEED = 0.01; // um passo a cada 100 ms
 const MAX_SPEED = 0.018; // um passo a cada ~56 ms
 const APPLES_TO_MAX_SPEED = 100;
@@ -39,6 +38,9 @@ export default class GameScene extends Phaser.Scene {
   private speedFactor: number = 1;
   private continued = false; // já usou o "continuar" nesta partida
   private holdMs = 0; // tempo parada depois de continuar
+  // Contando ou jogando. As ordens de cena do Phaser só valem no quadro seguinte, e esta marca vale na
+  // hora: bater e pausar quase juntos não abre duas telas.
+  private live = false;
 
   constructor() {
     super('GameScene');
@@ -65,18 +67,23 @@ export default class GameScene extends Phaser.Scene {
     this.snake.resolveMove = (target, dx, dy) => this.gameMap.resolveMove(target, dx, dy);
     this.snake.drawSnake();
 
-    this.appleController = new AppleController(this, this.gameMap, skinKey, 15);
-    this.appleController.addApple(this.snake);
+    // Casa vazia para nascer maçã ou fruta: fora da cobra e das que já estão no mapa
+    const freeCell = () =>
+      this.gameMap.freeCell([
+        ...this.snake.getSegments(),
+        ...this.appleController.getCells(),
+        ...this.powerUps.getCells(),
+      ]);
+    this.appleController = new AppleController(this, freeCell, skinKey);
 
     this.musicController = new MusicController(this, 'backgroundMusic');
     this.musicController.playMusic();
 
     this.movementController = new MovementController(this, this.snake);
-    this.powerUps = new PowerUpManager(this, this.gameMap, this.snake, this.appleController, this.movementController, () =>
-      Math.floor(this.score),
-    );
+    this.powerUps = new PowerUpManager(this, this.snake, this.movementController, freeCell, () => Math.floor(this.score));
+    this.appleController.addApple();
 
-    this.pauseKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
+    this.pauseKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
     // Voltar do Android pausa, como o ESC (que é lido no update)
     onBack(this, () => this.pauseGame(), { esc: false });
 
@@ -102,13 +109,13 @@ export default class GameScene extends Phaser.Scene {
       this.scene.stop('HudScene');
       // As capturas de tecla são globais no Phaser e sobrevivem à troca de cena.
       // Limpa ao sair do jogo para o campo de nome do Game Over receber todas as teclas.
-      this.input.keyboard.clearCaptures();
+      this.input.keyboard!.clearCaptures();
     });
   }
 
   // Lido pela HUD para mostrar os efeitos ativos
   public getActiveEffects() {
-    return this.powerUps?.getActiveEffects() ?? [];
+    return this.powerUps.getActiveEffects();
   }
 
   // Analógico do celular (HudScene): a direção segurada, ou null com o dedo no centro ou fora dele
@@ -116,14 +123,11 @@ export default class GameScene extends Phaser.Scene {
     this.movementController.stickDirection = direction;
   }
 
-  // Chamado pela tecla ESC e pelo botão de pause da HUD.
-  // Também chamado pelo voltar do Android, ao ir para segundo plano e pelo ESC durante a contagem
+  // Pausa a partida ou a contagem: ESC, botão da HUD, voltar do Android, segundo plano e celular em pé
   public pauseGame(): void {
-    if (this.scene.isActive()) {
-      this.scene.pause();
-    } else if (!this.scene.isActive('CountdownScene')) {
-      return; // já está no PAUSE (ou fora da partida)
-    }
+    if (!this.live) return; // já está no PAUSE, no "continuar?" ou fora da partida
+    this.live = false;
+    if (this.scene.isActive()) this.scene.pause();
     // Pausar na contagem (ou no "VAI!") volta para o PAUSE; ao continuar, conta de novo
     this.scene.stop('CountdownScene');
     this.musicController.pauseMusic();
@@ -132,7 +136,8 @@ export default class GameScene extends Phaser.Scene {
 
   // Cobra parada até a contagem 3, 2, 1 acabar (CountdownScene retoma a partida)
   public startCountdown(): void {
-    this.scene.pause();
+    this.live = true;
+    if (!this.scene.isPaused()) this.scene.pause();
     this.scene.launch('CountdownScene');
   }
 
@@ -150,8 +155,17 @@ export default class GameScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number): void {
-    // Celular em pé: o aviso "gire o celular" cobre a tela e o jogo espera
-    if (isPortraitTouch()) return;
+    // Pausou no mesmo quadro em que a contagem (ou o vídeo) devolvia a partida: o Phaser a retomou depois
+    if (!this.live) {
+      this.scene.pause();
+      return;
+    }
+
+    // Celular em pé: o aviso "gire o celular" cobre a tela e a partida espera no PAUSE
+    if (isPortraitTouch()) {
+      this.pauseGame();
+      return;
+    }
 
     if (Phaser.Input.Keyboard.JustDown(this.pauseKey)) {
       this.pauseGame();
@@ -180,7 +194,8 @@ export default class GameScene extends Phaser.Scene {
 
       this.powerUps.checkCollision(nextMove);
 
-      if (this.appleController.checkCollisionWithSnake(this.snake)) {
+      const ate = this.appleController.checkCollision(nextMove);
+      if (ate) {
         this.snake.grow();
         this.applesEaten += 1;
         this.score += this.powerUps.scoreMultiplier();
@@ -191,14 +206,13 @@ export default class GameScene extends Phaser.Scene {
         this.snake.setSpeed((START_SPEED + (MAX_SPEED - START_SPEED) * progress) * this.speedFactor);
 
         if (this.score > 20 && !this.isHighSpeedMusicPlaying) {
-          this.musicController.changeTrack('highSpeedMusic');
-          this.isHighSpeedMusicPlaying = true;
+          this.isHighSpeedMusicPlaying = this.musicController.changeTrack('highSpeedMusic');
         }
-
-        this.appleController.addApple(this.snake, this.applesEaten % 10 === 0 ? 2 : 1);
       }
 
       this.snake.move();
+      // Depois do passo, para a maçã nova não nascer na casa em que a cabeça acabou de entrar
+      if (ate) this.appleController.addApple(this.applesEaten % 10 === 0 ? 2 : 1);
     }
 
     this.snake.drawSnake();
@@ -206,9 +220,10 @@ export default class GameScene extends Phaser.Scene {
 
   // Bateu: pergunta se quer ver um vídeo para continuar (ContinueScene), uma vez por partida
   private offerContinue(): void {
+    this.live = false;
     this.continued = true;
-    this.movementController.stickDirection = null;
     this.scene.pause();
+    this.scene.stop('CountdownScene'); // bateu com o "VAI!" ainda na tela
     this.musicController.pauseMusic();
     this.scene.launch('ContinueScene');
   }
@@ -220,18 +235,15 @@ export default class GameScene extends Phaser.Scene {
     this.holdMs = REVIVE_HOLD_MS;
     this.time.delayedCall(REVIVE_HOLD_MS + REVIVE_SHIELD_MS, () => (this.snake.shielded = false));
     this.musicController.resumeMusic();
+    this.live = true;
     this.scene.resume();
   }
 
-  /** Não quis continuar (ou o vídeo não terminou): a partida acaba como sempre. */
-  public endGame(): void {
-    this.gameOver();
-  }
-
-  private gameOver(): void {
+  /** Fim da partida: bateu, ou não quis continuar (ContinueScene). */
+  public gameOver(): void {
+    this.live = false;
     recordGameOver(); // conta a partida para a regra dos anúncios
     this.musicController.stopMusic();
-    this.input.keyboard.removeAllListeners();
     this.scene.start('GameOverScene', { score: Math.floor(this.score) });
   }
 }
