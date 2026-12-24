@@ -47,7 +47,8 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-// 2. Build do jogo, cópia para o projeto Android e build assinado.
+// 2. Testes, build do jogo, cópia para o projeto Android e build assinado.
+run('npm test');
 run('npm run build', root, { ...process.env, ADS_ENV: 'release' });
 run('npx cap sync android');
 // Com o caminho (.\gradlew.bat): alguns terminais do Windows não procuram comandos na pasta atual.

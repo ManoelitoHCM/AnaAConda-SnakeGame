@@ -61,7 +61,7 @@ for (const file of sourceFiles(join(root, 'src'))) {
       if (!(key in flat['pt-BR'])) problems.push(`${file.slice(root.length)}: chave ${key} não existe`);
     }
   }
-  // Chaves escolhidas antes de chamar o t(), como t(isTouch() ? 'hud.pauseTouch' : 'hud.pause')
+  // Chaves escolhidas antes de chamar o t(), como t(isTouch() ? 'common.backTouch' : 'common.back')
   for (const [, key] of code.matchAll(/'((?:\w+)\.[\w.]+)'/g)) {
     if (key.split('.')[0] in langs['pt-BR'] && !(key in flat['pt-BR'])) {
       problems.push(`${file.slice(root.length)}: chave ${key} não existe`);

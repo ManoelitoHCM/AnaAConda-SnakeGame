@@ -5,7 +5,10 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "esModuleInterop": true,
-    "noImplicitAny": true,
+    "strict": true,
+    "strictPropertyInitialization": false, // as cenas do Phaser preenchem os campos no create()
+    "noUnusedLocals": true,
+    "verbatimModuleSyntax": true, // o import de tipo leva "type": o npm test roda os .ts direto no Node
     "paths": { "@scenes/*": ["./src/scenes/*"] }
   },
   "include": ["src"]

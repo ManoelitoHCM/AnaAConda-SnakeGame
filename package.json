@@ -11,10 +11,10 @@
     "capacitor"
   ],
   "scripts": {
-    "test": "node scripts/testar-idiomas.mjs",
+    "test": "node scripts/testar-idiomas.mjs && node --import ./tests/preparar.mjs --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/*.test.mjs\"",
     "build": "webpack --mode production",
     "dev": "webpack serve --mode development",
-    "format": "prettier --write --config .prettierrc *.js src/**/*.ts src/*.ts",
+    "format": "prettier --write \"*.{js,ts}\" \"{src,scripts,tests}/**/*.{ts,mjs}\"",
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
     "android:assets": "npx --yes @capacitor/assets@4 generate --android --assetPath resources --iconBackgroundColor \"#14261a\" --iconBackgroundColorDark \"#14261a\" --splashBackgroundColor \"#14261a\" --splashBackgroundColorDark \"#14261a\"",
