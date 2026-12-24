@@ -1,0 +1,36 @@
+name: Conferir PR
+
+# Tudo o que entra na main vai para produção: os testes e o build rodam antes, na PR. Sem nenhum secret.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conferir-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+
+      # Config de mentira: o build só precisa que o arquivo exista
+      - name: Config web do Firebase (falsa)
+        run: |
+          mkdir -p src/config
+          echo '{"apiKey":"teste","projectId":"teste","appId":"teste"}' > src/config/serviceAccountKey.json
+
+      # O build também confere os tipos do TypeScript
+      - run: npm run build

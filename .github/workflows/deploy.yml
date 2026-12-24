@@ -9,9 +9,14 @@ concurrency:
   group: deploy-producao
   cancel-in-progress: false
 
+# O token do GitHub só precisa ler o código
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
 
@@ -26,14 +31,15 @@ jobs:
           FIREBASE_WEB_CONFIG: ${{ secrets.FIREBASE_WEB_CONFIG }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.ANACONDA_CONFIG }}
         run: |
-          echo "$FIREBASE_WEB_CONFIG" | jq -e '.apiKey and .projectId' > /dev/null \
-            || { echo '::error::FIREBASE_WEB_CONFIG vazio ou sem apiKey/projectId'; exit 1; }
+          echo "$FIREBASE_WEB_CONFIG" | jq -e '.apiKey and .projectId and .appId' > /dev/null \
+            || { echo '::error::FIREBASE_WEB_CONFIG vazio ou sem apiKey/projectId/appId'; exit 1; }
           echo "$FIREBASE_SERVICE_ACCOUNT" | jq -e '.type == "service_account" and .private_key and .client_email' > /dev/null \
             || { echo '::error::ANACONDA_CONFIG nao e o JSON de uma conta de servico (precisa ter type=service_account, private_key e client_email)'; exit 1; }
           echo "Conta de servico: $(echo "$FIREBASE_SERVICE_ACCOUNT" | jq -r .client_email)"
           echo "Projeto da conta: $(echo "$FIREBASE_SERVICE_ACCOUNT" | jq -r .project_id)"
 
       - run: npm ci
+      - run: npm test
 
       - name: Config web do Firebase
         env:
@@ -47,11 +53,15 @@ jobs:
       - name: Deploy (site + regras do Firestore)
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.ANACONDA_CONFIG }}
+          # Vale para as ferramentas abaixo e para as dependências delas: nada publicado a partir desta data entra
+          # (meia-noite UTC: ao atualizar uma versão, use o dia seguinte ao da publicação dela)
+          npm_config_before: '2026-12-20'
         run: |
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT # apaga a chave mesmo se o deploy falhar
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
           # Testa a credencial e mostra o motivo real se o Google recusar
-          npm install --no-save --silent google-auth-library
+          npm install --no-save --no-audit --no-fund --loglevel=error google-auth-library@11.4.1
           node -e "new (require('google-auth-library').GoogleAuth)({scopes:['https://www.googleapis.com/auth/cloud-platform']}).getAccessToken().then(()=>console.log('Credencial OK')).catch(e=>{console.error('Google recusou a credencial:', e.message);process.exit(1)})"
-          npx --yes firebase-tools@latest deploy --only hosting,firestore:rules --non-interactive --message "commit ${GITHUB_SHA::7}"
-          rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
+          # Versão fixa, porque roda com a chave do projeto. Para atualizar, troque a versão e a data lá de cima
+          npx --yes firebase-tools@16.0.1 deploy --only hosting,firestore:rules --non-interactive --message "commit ${GITHUB_SHA::7}"
