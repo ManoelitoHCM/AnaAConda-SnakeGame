@@ -1,7 +1,7 @@
 import 'phaser';
 import { PLAYER_NAME_PATTERN } from '../services/ScoreService';
-import { FONT, fontSize, isTouch } from '../ui/theme';
-import { t } from '../i18n';
+import { COLORS, FONT, fontSize, isTouch } from '../ui/theme';
+import { t, type TextKey } from '../i18n';
 
 /**
  * Campo de nome como <input> HTML comum, posicionado por cima do canvas.
@@ -12,8 +12,17 @@ import { t } from '../i18n';
 export default class PlayerInputHandler {
   private input: HTMLInputElement;
   private onSave: (playerName: string) => void;
+  private showMessage: (message: TextKey) => void;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, width: number, onSave: (playerName: string) => void) {
+  /** onSave recebe o nome já conferido; showMessage mostra embaixo do campo o convite para salvar ou um aviso. */
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    width: number,
+    onSave: (playerName: string) => void,
+    showMessage: (message: TextKey) => void,
+  ) {
     const input = document.createElement('input');
     input.type = 'text';
     input.id = 'playerName';
@@ -30,9 +39,9 @@ export default class PlayerInputHandler {
       width: `${width}px`,
       boxSizing: 'border-box',
       padding: '10px',
-      border: '4px solid #3b2414',
-      background: '#fff7d6',
-      color: '#2a170c',
+      border: `4px solid ${COLORS.wood}`,
+      background: COLORS.cream,
+      color: COLORS.woodDark,
       fontFamily: FONT,
       fontSize: fontSize(scene, 18),
       textAlign: 'center',
@@ -45,13 +54,21 @@ export default class PlayerInputHandler {
     (scene.game.canvas.parentElement ?? document.body).appendChild(input);
     this.input = input;
     this.onSave = onSave;
+    this.showMessage = showMessage;
 
     // No celular o foco automático abriria o teclado virtual por cima da tela
     if (!isTouch()) input.focus();
 
     input.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') this.submit();
+      // Quem morreu com W, A, S ou D apertado não escreve "DDDD" no nome
+      if (event.repeat && event.key.length === 1) event.preventDefault();
     });
+
+    // O convite para salvar. Se a pessoa volta a digitar, ele toma o lugar do aviso
+    const invite = () => showMessage(isTouch() ? 'gameOver.saveTouch' : 'gameOver.save');
+    invite();
+    input.addEventListener('input', invite);
 
     // No app, o teclado encolhe a janela (e o canvas) até a borda dele, e com o celular deitado o
     // campo ficaria escondido atrás do teclado. Enquanto a altura visível não alcança o campo, ele
@@ -70,19 +87,29 @@ export default class PlayerInputHandler {
 
   // Enter no teclado (inclusive o "Ir" do teclado do celular) ou o botão SALVAR
   submit(): void {
-    if (this.input.disabled) return;
+    if (this.input.readOnly) return;
     const playerName = this.input.value.trim();
+
+    // No celular o Enter não fecha o teclado, que cobriria a mensagem embaixo do campo
+    if (isTouch()) this.input.blur();
 
     // Mesma validação do ScoreService e do firestore.rules
     if (PLAYER_NAME_PATTERN.test(playerName)) {
       this.onSave(playerName);
     } else {
-      alert(t('gameOver.nameInvalid'));
+      // Na própria tela: um alert() tiraria o celular da tela cheia
+      this.showMessage(playerName ? 'gameOver.nameInvalid' : 'gameOver.nameEmpty');
     }
   }
 
+  // readOnly, e não disabled: sem o foco no campo, outro Enter durante o "SALVANDO..." apertaria JOGAR DE NOVO
   disableInput(): void {
-    this.input.disabled = true;
+    this.input.readOnly = true;
+  }
+
+  enableInput(): void {
+    this.input.readOnly = false;
+    if (!isTouch()) this.input.focus();
   }
 
   removeInput(): void {

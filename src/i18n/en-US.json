@@ -49,7 +49,7 @@
     "watch": "WATCH A VIDEO TO CONTINUE",
     "skip": "NO THANKS",
     "note": "ONCE PER GAME",
-    "failed": "VIDEO NOT AVAILABLE"
+    "failed": "VIDEO NOT FINISHED"
   },
   "gameOver": {
     "title": "GAME OVER",
@@ -58,12 +58,13 @@
     "saveTouch": "> SAVE <",
     "saving": "SAVING...",
     "saved": "SCORE SAVED!",
-    "notRecord": "YOUR PREVIOUS BEST IS HIGHER",
+    "notRecord": "YOUR BEST SCORE STANDS",
     "error": "COULDN'T SAVE. TRY AGAIN.",
     "playAgain": "PLAY AGAIN",
     "menu": "MENU",
     "namePlaceholder": "YOUR NAME",
-    "nameInvalid": "Use up to 20 characters: letters without accents, numbers or hyphens."
+    "nameEmpty": "TYPE A NAME TO SAVE",
+    "nameInvalid": "NO SPACES, ACCENTS OR SYMBOLS"
   },
   "guide": {
     "title": "HOW TO PLAY",
@@ -100,7 +101,7 @@
     "naja": "COBRA",
     "albina": "ALBINO"
   },
-  "scoreboard": { "title": "LEADERBOARD", "empty": "NO SCORES YET" },
+  "scoreboard": { "title": "LEADERBOARD", "empty": "NO SCORES YET", "error": "CAN'T REACH THE LEADERBOARD" },
   "credits": {
     "title": "CREDITS",
     "privacy": "Privacy policy",
@@ -117,7 +118,7 @@
     "how": "<li>Move Ana with the arrow keys or W A S D. On a phone, use the stick (left or right corner, you choose in Options) or swipe the screen.</li><li>Each apple is worth 1 point and makes the snake grow. Apples blink and disappear after a while.</li><li>Every apple makes the snake a little faster, up to the limit at apple 100. At higher levels, two apples show up.</li><li>Three modes: Classic (hitting the wall ends the game), No walls (leave one side and come back on the other) and Portals (enter a portal and exit the one with the same color).</li><li>Hitting your own body ends the game. Pause with Esc or the pause button. Turn the music on and off with the sound icon, in Options or with the M key.</li>",
     "fruitsTitle": "Special fruits",
     "fruits": "<li>Starfruit, from the start: double points for 8 seconds.</li><li>Chili, from 8 points: faster, but points are worth 1.5 for 5 seconds.</li><li>Kiwi, from 18: the snake loses 3 parts.</li><li>Grape, from 25: pass through your own body for 5 seconds.</li><li>Rotten fruit, from 30: controls reversed for 4 seconds.</li><li>Blueberry, from 45: the snake slows down for 6 seconds.</li>",
-    "skinsTitle": "Snakes to choose",
+    "skinsTitle": "Snakes to choose from",
     "skins": "Ana is unlocked from the start. Coral, Python, Cobra and Albino arrive when your best score reaches 10, 25, 50 and 80 points.",
     "rankingTitle": "Online leaderboard",
     "ranking": "The top 10 scores go on the leaderboard, with the nickname you choose (letters, numbers and hyphens).",

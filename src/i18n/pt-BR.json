@@ -49,7 +49,7 @@
     "watch": "VER VIDEO E CONTINUAR",
     "skip": "NAO, OBRIGADO",
     "note": "UMA VEZ POR PARTIDA",
-    "failed": "VIDEO INDISPONIVEL"
+    "failed": "VIDEO NAO CONCLUIDO"
   },
   "gameOver": {
     "title": "GAME OVER",
@@ -58,12 +58,13 @@
     "saveTouch": "> SALVAR <",
     "saving": "SALVANDO...",
     "saved": "RECORDE SALVO!",
-    "notRecord": "SEU RECORDE ANTERIOR É MAIOR",
+    "notRecord": "SEU RECORDE CONTINUA O MESMO",
     "error": "ERRO AO SALVAR. TENTE DE NOVO.",
     "playAgain": "JOGAR DE NOVO",
     "menu": "MENU",
     "namePlaceholder": "SEU NOME",
-    "nameInvalid": "Use até 20 caracteres: letras sem acento, números ou hífen."
+    "nameEmpty": "DIGITE UM NOME PARA SALVAR",
+    "nameInvalid": "SEM ESPACO, ACENTO OU SIMBOLO"
   },
   "guide": {
     "title": "COMO JOGAR",
@@ -100,7 +101,7 @@
     "naja": "NAJA",
     "albina": "ALBINA"
   },
-  "scoreboard": { "title": "PLACAR", "empty": "NENHUM RECORDE AINDA" },
+  "scoreboard": { "title": "PLACAR", "empty": "NENHUM RECORDE AINDA", "error": "SEM CONEXAO COM O PLACAR" },
   "credits": {
     "title": "CREDITOS",
     "privacy": "Política de privacidade",
