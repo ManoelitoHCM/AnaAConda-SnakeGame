@@ -2,9 +2,9 @@
 // Duas regras:
 // - Vídeo premiado, só se a pessoa quiser: ao bater, "ver um vídeo e continuar", uma vez por partida
 //   e a partir de MIN_SCORE_TO_CONTINUE pontos.
-// - Intersticial só ao sair do fim de jogo, nunca durante a partida, nunca nas 3 primeiras partidas do
-//   dia e no máximo a cada 3 partidas e 3 minutos. Quem acabou de ver o vídeo premiado conta como
-//   quem viu um anúncio: o intersticial espera as próximas 3 partidas e 3 minutos.
+// - Intersticial só ao sair do fim de jogo, nunca durante a partida, e com a frequência de
+//   src/game/adRules.ts. Quem acabou de ver o vídeo premiado conta como quem viu um anúncio.
+import { App } from '@capacitor/app';
 import {
   AdMob,
   AdmobConsentStatus,
@@ -13,7 +13,9 @@ import {
   RewardAdPluginEvents,
 } from '@capacitor-community/admob';
 import admob from '../config/admob.json';
+import { countAd, countGame, EMPTY_COUNTER, isInterstitialDue, type AdCounter } from '../game/adRules';
 import { isNativeApp } from '../native/app';
+import { read, write } from './storage';
 
 // IDs de teste públicos da Google: mostram anúncio de teste, sem risco de clique inválido.
 // Só o build de release (npm run android:release) usa os IDs do jogo, de src/config/admob.json:
@@ -30,36 +32,6 @@ const fakeRewardedInBrowser = !isNativeApp && process.env.NODE_ENV !== 'producti
 
 export const MIN_SCORE_TO_CONTINUE = 5;
 
-const STORAGE_KEY = 'anaconda.ads';
-const FREE_GAMES_PER_DAY = 3;
-const GAMES_BETWEEN_ADS = 3;
-const MIN_MS_BETWEEN_ADS = 3 * 60 * 1000;
-
-/** Contagem guardada no aparelho para a regra de frequência. */
-export interface AdCounter {
-  day: string; // AAAA-MM-DD, no horário do aparelho
-  gamesToday: number;
-  gamesSinceAd: number;
-  lastAdAt: number; // hora do último anúncio, em ms (0 = nunca)
-}
-
-const EMPTY_COUNTER: AdCounter = { day: '', gamesToday: 0, gamesSinceAd: 0, lastAdAt: 0 };
-
-/** Conta uma partida terminada; num dia novo, a contagem do dia recomeça. */
-export function countGame(counter: AdCounter, today: string): AdCounter {
-  const gamesToday = counter.day === today ? counter.gamesToday + 1 : 1;
-  return { ...counter, day: today, gamesToday, gamesSinceAd: counter.gamesSinceAd + 1 };
-}
-
-/** Se o intersticial pode aparecer agora, pela regra de frequência. */
-export function isInterstitialDue(counter: AdCounter, now: number): boolean {
-  return (
-    counter.gamesToday > FREE_GAMES_PER_DAY &&
-    counter.gamesSinceAd >= GAMES_BETWEEN_ADS &&
-    now - counter.lastAdAt >= MIN_MS_BETWEEN_ADS
-  );
-}
-
 function today(): string {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -68,19 +40,24 @@ function today(): string {
 
 function readCounter(): AdCounter {
   try {
-    return { ...EMPTY_COUNTER, ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') };
+    return { ...EMPTY_COUNTER, ...JSON.parse(read('anaconda.ads') ?? '{}') };
   } catch {
-    return { ...EMPTY_COUNTER };
+    return EMPTY_COUNTER; // conteúdo estragado: a contagem recomeça
   }
 }
 
 function writeCounter(counter: AdCounter): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(counter));
-  } catch {
-    // Sem localStorage, a regra recomeça a cada abertura: o jogo segue normal
-  }
+  write('anaconda.ads', JSON.stringify(counter));
 }
+
+/** Um anúncio entrou na tela: vale para a frequência. */
+const recordAdShown = () => writeCounter(countAd(readCounter(), Date.now()));
+
+/**
+ * Rede de segurança: o app só volta à frente quando o anúncio já saiu dela. Se o aviso de "fechou" do
+ * AdMob não chegar (a pessoa saiu e voltou pelo ícone, por exemplo), a tela do jogo não fica travada.
+ */
+const onAppResume = (closed: () => void) => App.addListener('resume', () => setTimeout(closed, 2000));
 
 let canRequestAds = false; // consentimento resolvido: pode pedir anúncio
 let interstitialReady = false; // há um intersticial carregado
@@ -89,23 +66,23 @@ let privacyOptionsRequired = false; // a lei do lugar exige o botão para rever 
 
 /**
  * Liga o AdMob ao abrir o app. A janela de consentimento da Google só aparece onde a lei exige
- * (Europa, alguns estados dos EUA). Não segura o jogo: roda enquanto a pessoa vê a capa.
+ * (Europa, alguns estados dos EUA). Não segura o jogo: roda enquanto o jogo carrega.
  */
 export async function startAds(): Promise<void> {
   if (!isNativeApp) return;
   try {
-    await AdMob.initialize({ maxAdContentRating: MaxAdContentRating.Teen });
+    // O consentimento vem antes de ligar o SDK, que já pode buscar anúncios ao iniciar
     let consent = await AdMob.requestConsentInfo();
     if (consent.status === AdmobConsentStatus.REQUIRED && consent.isConsentFormAvailable) {
       consent = await AdMob.showConsentForm();
     }
     // O plugin não exporta o enum PrivacyOptionsRequirementStatus: compara pelo texto dele
     privacyOptionsRequired = String(consent.privacyOptionsRequirementStatus) === 'REQUIRED';
-    canRequestAds = consent.canRequestAds;
-    if (canRequestAds) {
-      void loadInterstitial();
-      void loadRewarded();
-    }
+    if (!consent.canRequestAds) return;
+    await AdMob.initialize({ maxAdContentRating: MaxAdContentRating.Teen });
+    canRequestAds = true;
+    void loadInterstitial();
+    void loadRewarded();
   } catch (error) {
     console.warn('Anúncios indisponíveis:', error);
   }
@@ -115,8 +92,9 @@ async function loadInterstitial(): Promise<void> {
   try {
     await AdMob.prepareInterstitial({ adId: interstitialId });
     interstitialReady = true;
-  } catch {
+  } catch (error) {
     interstitialReady = false; // sem internet ou sem anúncio: tenta de novo na próxima partida
+    console.warn('Intersticial não carregou:', error);
   }
 }
 
@@ -124,8 +102,9 @@ async function loadRewarded(): Promise<void> {
   try {
     await AdMob.prepareRewardVideoAd({ adId: rewardedId });
     rewardedReady = true;
-  } catch {
+  } catch (error) {
     rewardedReady = false; // sem internet ou sem anúncio: a partida acaba sem a opção de continuar
+    console.warn('Vídeo premiado não carregou:', error);
   }
 }
 
@@ -152,13 +131,11 @@ export async function showRewardedContinue(): Promise<boolean> {
   let closed!: () => void;
   const adClosed = new Promise<void>((resolve) => (closed = resolve));
   const handles = await Promise.all([
-    AdMob.addListener(RewardAdPluginEvents.Showed, () => {
-      const counter = readCounter();
-      writeCounter({ ...counter, gamesSinceAd: 0, lastAdAt: Date.now() });
-    }),
+    AdMob.addListener(RewardAdPluginEvents.Showed, recordAdShown),
     AdMob.addListener(RewardAdPluginEvents.Rewarded, () => (earned = true)),
     AdMob.addListener(RewardAdPluginEvents.Dismissed, () => closed()),
     AdMob.addListener(RewardAdPluginEvents.FailedToShow, () => closed()),
+    onAppResume(closed),
   ]);
   try {
     // A promessa do plugin resolve quando a pessoa ganha o prêmio (o vídeo ainda está na tela) e é
@@ -188,18 +165,16 @@ export function recordGameOver(): void {
  */
 export async function showInterstitialIfDue(): Promise<void> {
   if (!isNativeApp || !canRequestAds || !interstitialReady) return;
-  const counter = readCounter();
-  if (!isInterstitialDue(counter, Date.now())) return;
+  if (!isInterstitialDue(readCounter(), Date.now())) return;
 
   interstitialReady = false;
   let closed!: () => void;
   const adClosed = new Promise<void>((resolve) => (closed = resolve));
   const handles = await Promise.all([
-    AdMob.addListener(InterstitialAdPluginEvents.Showed, () =>
-      writeCounter({ ...counter, gamesSinceAd: 0, lastAdAt: Date.now() }),
-    ),
+    AdMob.addListener(InterstitialAdPluginEvents.Showed, recordAdShown),
     AdMob.addListener(InterstitialAdPluginEvents.Dismissed, () => closed()),
     AdMob.addListener(InterstitialAdPluginEvents.FailedToShow, () => closed()),
+    onAppResume(closed),
   ]);
   try {
     await AdMob.showInterstitial();
