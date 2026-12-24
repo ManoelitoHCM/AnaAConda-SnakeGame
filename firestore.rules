@@ -15,7 +15,10 @@ service cloud.firestore {
     }
 
     match /scores/{uid} {
-      allow read: if true;
+      // O jogo só busca o próprio recorde e os 10 primeiros. Sem o limite, um pedido comum leria (e cobraria)
+      // a coleção inteira.
+      allow get: if isOwner(uid);
+      allow list: if request.query.limit <= 10;
       allow create: if isOwner(uid) && isValidScore();
       allow update: if isOwner(uid) && isValidScore()
                     && request.resource.data.score > resource.data.score;
