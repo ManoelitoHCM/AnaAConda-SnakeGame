@@ -24,7 +24,7 @@ Crashed with a great score? Watch a short video to keep going, once per game.
 
 Beat your best score to unlock new snakes (Coral, Python, Cobra and Albino) and save your score to the online leaderboard with a nickname.
 
-Controls: stick in the left corner or swipe the screen. No sign-up: just open and play.
+Controls: on-screen stick, on the side you choose, or swipe. No sign-up: just open and play.
 
 Open source (GPL-3.0): https://github.com/ManoelitoHCM/AnaAConda-SnakeGame
 

@@ -74,12 +74,12 @@
     <a href="/">Back to the game</a>
 
     <h1>Ana Conda privacy policy</h1>
-    <p class="updated">Version of December 18, 2026. It covers the website (ana-conda-o-jogo.web.app) and the Android app.</p>
+    <p class="updated">Version of December 24, 2026. It covers the website (ana-conda-o-jogo.web.app) and the Android app.</p>
 
     <h2>In short</h2>
     <ul>
       <li>You can play without signing up: the game never asks for your name, email or phone number.</li>
-      <li>The only thing that leaves your device is what you choose to send when you save a high score: the nickname and the score, tied to an anonymous ID.</li>
+      <li>For the leaderboard, the game only sends what you choose when you save a high score: the nickname and the score, tied to an anonymous ID.</li>
       <li>On the website, Google Analytics counts visits for statistics. The Android app does not use Analytics.</li>
       <li>
         The Android app shows Google AdMob ads between games, and you can choose to watch a video to continue a
@@ -97,8 +97,8 @@
     <h2>What data the game uses</h2>
     <ul>
       <li>
-        <strong>On your device only:</strong> your high score, the snake you picked and the language, which unlock new
-        snakes and keep your settings. They stay in the browser or app storage and are not sent to us.
+        <strong>On your device only:</strong> your high score, which unlocks new snakes, and your choices: snake,
+        game mode, language, music and stick side. They stay in the browser or app storage and are not sent to us.
       </li>
       <li>
         <strong>When you save a high score to the leaderboard:</strong> the nickname you type (up to 20 letters,
@@ -108,11 +108,12 @@
       </li>
       <li>
         <strong>Website only, through Google Analytics:</strong> the pages opened, time spent, device and browser type,
-        language, approximate region and an Analytics ID stored in a cookie.
+        language, approximate region and two random IDs: the Analytics ID, stored in a cookie, and the Firebase
+        installation ID, stored in the browser.
       </li>
       <li>
-        <strong>Android app only, for ads (Google AdMob):</strong> the device's advertising ID, the IP address, the
-        approximate region, the device and system type and how you interact with ads. AdMob uses this data to choose
+        <strong>Android app only, for ads (Google AdMob):</strong> the device's advertising ID and app set ID, the IP
+        address, the approximate region, the device and system type, diagnostic data and how you interact with ads. AdMob uses this data to choose
         and show ads, measure results and prevent fraud.
       </li>
       <li>
@@ -158,9 +159,13 @@
     <h2>Cookies and data on your device</h2>
     <ul>
       <li><code>anaconda.best</code> and <code>anaconda.skin</code>: your high score and the snake you picked (local storage).</li>
-      <li><code>anaconda.lang</code>: the language, if you change it in the menu (local storage).</li>
+      <li>
+        <code>anaconda.mode</code>, the mode of your last game, and <code>anaconda.music</code>,
+        <code>anaconda.controlSide</code> and <code>anaconda.lang</code>, music on or off, the stick side and the
+        language, if you change them (local storage).
+      </li>
       <li>The anonymous Firebase session, created the first time you save a score.</li>
-      <li>Website only: the Google Analytics cookies <code>_ga</code> and <code>_ga_*</code>.</li>
+      <li>Website only: the Google Analytics cookies <code>_ga</code> and <code>_ga_*</code> and the Firebase installation ID.</li>
       <li>
         App only: <code>anaconda.ads</code>, the game count that spaces out the ads, and your choice in Google's
         consent window, where it appears.
@@ -197,7 +202,8 @@
       correct it, ask us to delete it and object to its use based on legitimate interest. Since the game does not
       know who you are, to ask anything about the leaderboard, write to
       <a href="mailto:mhcm.dev@gmail.com">mhcm.dev@gmail.com</a> with the nickname, the score and, if you remember,
-      the date of the score. We reply within 15 days.
+      the date of the score. We reply within 15 days. If you are not satisfied, you can complain to your data
+      protection authority (in Brazil, the ANPD).
     </p>
     <p>
       To stay out of the website statistics, block its cookies in your browser or install the

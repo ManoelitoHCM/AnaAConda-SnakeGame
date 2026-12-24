@@ -1,13 +1,13 @@
 # Publicar o Ana Conda na Play Store
 
-O jogo vira app Android pelo **Capacitor**: o mesmo build web (`dist/`) roda dentro de um WebView, na pasta `android/`. O código do app já está pronto. O que está aqui é feito à mão, uma vez (conta, chave e ficha da loja) ou a cada versão (build e envio).
+O jogo vira app Android pelo **Capacitor**: o mesmo build web (`dist/`) roda dentro de um WebView, na pasta `android/`. O código do app já está pronto. O que está aqui é feito uma vez (conta, chave e ficha da loja) ou a cada versão (build e envio, que a seção 9 automatiza).
 
 ## O que o app faz diferente do site
 
 - Abre direto no menu, deitado e em tela cheia (modo imersivo: um deslize na borda mostra as barras do sistema por alguns segundos). Sem a capa do site e sem o aviso "gire o celular".
 - **Botão voltar do Android** = ESC: pausa a partida, continua, volta ao menu. No menu, o app vai para segundo plano.
 - Foi para outro app (ou chegou uma ligação): a partida pausa e o som para na hora.
-- Analógico no canto esquerdo da tela (também no site, em tela de toque).
+- Analógico no canto esquerdo ou direito, escolhido em Opções (também no site, em tela de toque).
 - **Sem Firebase Analytics**: o app só usa o login anônimo e o placar (veja "Segurança dos dados").
 - **Anúncios do AdMob** (1.1.0 e 1.2.0; tirados na 1.2.1 e de volta na versão seguinte):
   - **Intersticial** ao sair do fim de jogo, nunca nas 3 primeiras partidas do dia e no máximo a cada 3 partidas e 3 minutos.
@@ -16,7 +16,7 @@ O jogo vira app Android pelo **Capacitor**: o mesmo build web (`dist/`) roda den
   - **O que fazia o release fechar ao abrir** na 1.1.0 e na 1.2.0: o SDK traz o WorkManager, e o R8 tirava o construtor do banco dele ("Failed to create an instance of androidx.work.impl.WorkDatabase"). O `android/app/proguard-rules.pro` agora guarda esses construtores. **Teste o APK de release no celular ou no emulador antes de enviar**, abrindo o app e jogando até aparecer um anúncio.
 - **Português e inglês:** o idioma segue o do aparelho (português para `pt-*`, inglês para os outros), e o menu tem a troca manual no canto superior esquerdo. Os textos ficam em `src/i18n/pt-BR.json` e `src/i18n/en-US.json`; `npm test` confere se os dois têm as mesmas chaves e se toda chave usada no código existe. A capa do site e a página de privacidade também têm as duas línguas (`public/privacy.html`).
 
-Esse código fica em `src/native/app.ts`, `src/ui/back.ts`, `src/ui/Joystick.ts`, `src/services/AdService.ts` e `android/app/src/main/java/.../MainActivity.java`.
+Esse código fica em `src/native/app.ts`, `src/ui/back.ts`, `src/ui/Joystick.ts`, `src/services/AdService.ts`, `src/game/adRules.ts` e `android/app/src/main/java/.../MainActivity.java`.
 
 ## 1. Rodar no celular ou no emulador
 
@@ -25,7 +25,7 @@ npm run android:sync          # build do jogo + cópia para android/
 npm run android:open          # abre no Android Studio (Run ▶ instala no aparelho)
 ```
 
-Sem o Android Studio: `cd android && gradlew assembleDebug` e `adb install -r app/build/outputs/apk/debug/app-debug.apk`. Na primeira vez, o Gradle precisa do `android/local.properties` com `sdk.dir=C:/Users/<você>/AppData/Local/Android/Sdk` (o Android Studio cria sozinho ao abrir o projeto; fica fora do Git).
+Sem o Android Studio: dentro de `android/`, `.\gradlew assembleDebug` e `adb install -r app/build/outputs/apk/debug/app-debug.apk`. Na primeira vez, o Gradle precisa do `android/local.properties` com `sdk.dir=C:/Users/<você>/AppData/Local/Android/Sdk` (o Android Studio cria sozinho ao abrir o projeto; fica fora do Git).
 
 O build precisa do `src/config/serviceAccountKey.json` (configuração web do Firebase, fora do Git), como o site.
 
@@ -62,7 +62,7 @@ npm version patch            # 1.0.0 → 1.0.1 (minor: 1.1.0; major: 2.0.0)
 npm run android:release
 ```
 
-O `android:release` confere a chave, a configuração do Firebase, os IDs do AdMob, o manifesto sem HTTP e a versão; faz o build, o `cap sync` e o `gradlew bundleRelease assembleRelease`; e deixa em `release/`:
+O `android:release` confere a chave, a configuração do Firebase, os IDs do AdMob, o manifesto sem HTTP e a versão; roda o `npm test`, faz o build, o `cap sync` e o `gradlew bundleRelease assembleRelease`; e deixa em `release/`:
 - `ana-conda-<versão>.aab`, que vai para a Play Store;
 - `ana-conda-<versão>.apk`, assinado, para instalar direto no celular.
 
@@ -96,9 +96,13 @@ No Play Console: **Criar app** → nome "Ana Conda: Jogo da Cobrinha", portuguê
   >
   > Frutas especiais aparecem conforme você pontua: o mirtilo deixa a cobra mais lenta, a carambola dá pontos em dobro, o kiwi encolhe a cobra e a uva deixa atravessar o próprio corpo. Cuidado com as armadilhas: a pimenta acelera (mas os pontos valem 1,5×) e a fruta podre inverte os controles.
   >
+  > Três modos: Clássico (bateu na cerca, acabou), Sem cerca (sai de um lado e volta pelo outro) e Portais (entra num portal e sai no da mesma cor).
+  >
+  > Bateu com uma boa pontuação? Veja um vídeo curto e continue de onde parou, uma vez por partida.
+  >
   > Bata recordes para liberar novas cobras (Coral, Píton, Naja e Albina) e salve seu recorde no placar online com um apelido.
   >
-  > Controles: analógico no canto esquerdo ou deslize o dedo na tela. Sem cadastro: é abrir e jogar.
+  > Controles: analógico no canto da tela, do lado que você escolher, ou deslize o dedo. Sem cadastro: é abrir e jogar.
   >
   > Código aberto (GPL-3.0): https://github.com/ManoelitoHCM/AnaAConda-SnakeGame
 
@@ -113,7 +117,7 @@ No Play Console: **Criar app** → nome "Ana Conda: Jogo da Cobrinha", portuguê
 ## 7. Conteúdo do app (uma vez)
 
 - **Acesso ao app:** tudo funciona sem login.
-- **Anúncios:** **sim** na versão que traz o AdMob de volta (a 1.2.1 marcou "não"). Mude junto com o envio dessa versão, com o **ID de publicidade** ("sim", para publicidade; a permissão `AD_ID` vem pelo SDK do AdMob) e a "Segurança dos dados" abaixo.
+- **Anúncios:** **sim** na versão que traz o AdMob de volta (a 1.2.1 marcou "não"). Mude antes de criar a tag dessa versão (a tag já envia para a faixa interna), com o **ID de publicidade** ("sim", para publicidade; a permissão `AD_ID` vem pelo SDK do AdMob) e a "Segurança dos dados" abaixo.
 - **Classificação de conteúdo:** questionário de jogo, sem violência. O placar mostra apelidos digitados por outros jogadores: responda que há conteúdo de usuários visível a outros (só o apelido, até 20 letras, números ou hífen; sem chat).
 - **Público-alvo:** 13 anos ou mais; o jogo não é feito para crianças (sair da categoria infantil evita as regras da política Famílias).
 - **Segurança dos dados:**
@@ -121,7 +125,8 @@ No Play Console: **Criar app** → nome "Ana Conda: Jogo da Cobrinha", portuguê
   - **Com o AdMob (de volta depois da 1.2.1):** o SDK coleta sozinho, de todos, e compartilha com o Google para publicidade: o endereço IP (**Local aproximado**), o ID de publicidade e o do conjunto de apps (**IDs do dispositivo ou outros**), as interações com os anúncios (**Atividade no app › Interações com o app**) e dados de diagnóstico (**Informações e desempenho do app › Diagnóstico**). Finalidades: publicidade, análise e prevenção de fraudes. Confira a lista na página de divulgação de dados do SDK dos anúncios do Google antes de enviar.
   - O progresso (cobras liberadas, recorde local) fica só no aparelho.
   - Criptografia em trânsito: sim (HTTPS).
-  - Exclusão: a pedido, pelo e-mail de contato; explique na política de privacidade.
+  - Exclusão: a pedido, pelo e-mail de contato; já está na política de privacidade.
+  - **Atender um pedido de exclusão:** no Console do Firebase, em Firestore › `scores`, filtre por `score ==` a pontuação informada e confira o apelido (o jogo mostra em maiúsculas, mas ele fica guardado como foi digitado). Apague o documento e, em Authentication, o usuário com o mesmo ID dele.
 
 ## 8. Teste fechado → produção
 
@@ -134,13 +139,22 @@ No Play Console: **Criar app** → nome "Ana Conda: Jogo da Cobrinha", portuguê
 ## 9. CI/CD automático no GitHub Actions
 
 O workflow [playstore.yml](.github/workflows/playstore.yml) gera o `.aab`/`.apk` assinado via `npm run android:release` e envia o `.aab` para a Play Store:
-- **Automático:** ao enviar uma tag `v*` (`npm version patch && git push --follow-tags`), publica na faixa `internal`.
+- **Automático:** ao enviar uma tag `v*`, publica na faixa `internal`:
+
+  ```bash
+  git switch main
+  git pull
+  npm version patch                # ou minor/major: sobe a versão, faz o commit e cria a tag
+  git push --atomic --follow-tags
+  ```
+
+  O `--atomic` só envia a tag se a `main` também for aceita. Crie a tag pelo `npm version`: a feita com `git tag` não vai no `--follow-tags`.
 - **Manual:** na aba **Actions → Deploy Play Store → Run workflow**, você escolhe a faixa (`internal`, `alpha`, `beta` ou `production`) e o status (`completed` ou `draft`).
 
 ### Secrets necessários no GitHub (`Settings → Secrets and variables → Actions`)
 
 - `FIREBASE_WEB_CONFIG`: já usado pelo workflow do site.
-- `ANDROID_KEYSTORE_BASE64`: conteúdo do seu `.jks` em base64 (no PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\caminho\para\ana-conda-upload.jks")) | Set-Clipboard`).
+- `ANDROID_KEYSTORE_BASE64`: conteúdo do seu `.jks` em base64 (no PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\caminho\para\ana-conda-upload.jks")) | Set-Clipboard`; depois, limpe o histórico da área de transferência com Win+V).
 - `ANDROID_KEYSTORE_PASSWORD`: senha do arquivo `.jks` (`storePassword`).
 - `ANDROID_KEY_ALIAS`: alias da chave (`keyAlias`, ex.: `upload`).
 - `ANDROID_KEY_PASSWORD`: senha da chave (`keyPassword`).
