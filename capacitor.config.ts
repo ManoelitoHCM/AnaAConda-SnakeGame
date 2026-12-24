@@ -8,10 +8,7 @@ const config: CapacitorConfig = {
   appId: 'io.github.manoelitohcm.anaconda',
   appName: 'Ana Conda',
   webDir: 'dist',
-  android: {
-    // O jogo não usa WebView de depuração em produção; o build de debug continua depurável
-    webContentsDebuggingEnabled: false,
-  },
+  // Depuração do WebView (chrome://inspect): sem configurar, só o build de debug permite
 };
 
 export default config;
